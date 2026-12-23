@@ -222,7 +222,7 @@ public sealed class MainWindowTests : IDisposable
         {
             Model(window).IsGamepad = isGamepad;
             var rows = Model(window).Rows;
-            foreach (var row in rows.OfType<ActionRow>()) AssertEnglish(row.Label + row.Note);
+            foreach (var row in rows.OfType<ActionRow>()) AssertEnglish(row.Label);
             foreach (var (_, first) in rows.Zip(rows.Skip(1)).Where(pair => pair.First is HeaderRow))
             {
                 Model(window).SelectedRow = first;

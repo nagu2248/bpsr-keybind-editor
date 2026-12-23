@@ -90,7 +90,7 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
     };
 
     /// <summary>操作の名前を並べる（「ジャンプ」「アクション」）。</summary>
-    public static string Names(IEnumerable<string> names) => string.Join(Localize("", " and "), names.Select(Quote));
+    private static string Names(IEnumerable<string> names) => string.Join(Localize("", " and "), names.Select(Quote));
 
     private string Join(IReadOnlyList<int> actionIds, int schemeId) =>
         Names(actionIds.Select(actionId => Action(actionId, schemeId)));

@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using KeybindEditor.Core;
-using static KeybindEditor.Core.Localization;
 
 namespace KeybindEditor.App.ViewModels;
 
@@ -49,9 +48,6 @@ public sealed partial class ActionRow(int actionId, string label) : ListRow
     [ObservableProperty]
     public partial bool IsChanged { get; private set; }
 
-    [ObservableProperty]
-    public partial string Note { get; private set; } = "";
-
     /// <summary>画面の読み上げが行の名前に使う。</summary>
     public override string ToString() => Label;
 
@@ -62,15 +58,5 @@ public sealed partial class ActionRow(int actionId, string label) : ListRow
         Tokens = Token.Of(session.Slots(session.ActiveSchemesOf(ActionId, device)[0], ActionId, device), playStation);
         OnPropertyChanged(nameof(IsUnassigned));
         IsChanged = changedActions.Contains(ActionId);
-        List<string> notes = [];
-        if (!session.IsSameInActiveSchemes(ActionId, device)) notes.Add(Localize("場面によって違う", "Varies by context"));
-        if (!session.Catalog.IsEditable(ActionId, device)) notes.Add(Localize("ゲーム内では変更できない", "Cannot be changed in game"));
-        else if (session.LinkedActions(ActionId, device) is [_, ..] linked) notes.Add(Linked(Descriptions.Names(linked.Select(id => Text(session, id)))));
-        Note = string.Join(Localize("・", ". "), notes);
     }
-
-    private static string Linked(string names) => Localize($"{names}と連動", $"Linked to {names}");
-
-    private static string Text(EditSession session, int actionId) =>
-        session.Catalog.ActionLabel(actionId, session.SchemesOf(actionId).FirstOrDefault());
 }

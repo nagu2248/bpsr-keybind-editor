@@ -133,13 +133,6 @@ public sealed class EditSession
         else if (!groups.Exists(group => group.Id == groupId)) groups.Add(DefaultLinks.First(group => group.Id == groupId));
     });
 
-    /// <summary>この設定画面で一緒に変わる操作。</summary>
-    public IReadOnlyList<int> LinkedActions(int actionId, DeviceCategory device) =>
-        [.. (Current.ActionGroups ?? [])
-            .Where(group => group.Category == (device == DeviceCategory.Gamepad ? 2 : 1) && group.ActionIds?.Contains(actionId) == true)
-            .SelectMany(group => group.ActionIds!)
-            .Where(id => id != actionId)];
-
     // 差に直してから適用し直すと、既定と同じになった項目の PlayerBindingOverrides や連動の組の並びも既定へ戻る
     private void Edit(Action<InputConfiguration> change)
     {
