@@ -1,0 +1,357 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:KeybindEditor.App.ViewModels"
+        xmlns:app="using:KeybindEditor.App"
+        x:Class="KeybindEditor.App.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{app:Text 'BPSR キー設定エディター', 'BPSR Keybind Editor'}"
+        Width="1180" Height="760" MinWidth="960" MinHeight="560">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:Token">
+      <Panel>
+        <Border Classes="key" IsVisible="{Binding IsKey}">
+          <TextBlock Text="{Binding Text}" FontWeight="Bold" HorizontalAlignment="Center" />
+        </Border>
+        <TextBlock Classes="muted" Text="{Binding Text}" IsVisible="{Binding !IsKey}" Margin="1,2" />
+      </Panel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:HeaderRow">
+      <TextBlock Classes="note" Text="{Binding Title}" Margin="14,14,14,6" />
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ActionRow">
+      <Grid ColumnDefinitions="5*,5*,4*" Margin="14,5" MinHeight="24">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
+          <TextBlock.Styles>
+            <Style Selector="TextBlock.changed">
+              <Setter Property="Foreground" Value="{StaticResource Changed}" />
+            </Style>
+          </TextBlock.Styles>
+          <Classes.changed>
+            <Binding Path="IsChanged" />
+          </Classes.changed>
+        </TextBlock>
+        <app:TokenList Grid.Column="1" ItemsSource="{Binding Tokens}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="muted" Text="{app:Text 'なし', 'None'}" IsVisible="{Binding IsUnassigned}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="note" Text="{Binding Note}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:MessageDialog">
+      <StackPanel Spacing="14" Width="440">
+        <TextBlock Classes="heading" Text="{Binding Title}" />
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <Button Classes="primary" Content="{app:Text '閉じる', 'Close'}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ConfirmDialog">
+      <StackPanel Spacing="14" Width="560">
+        <TextBlock Classes="heading" Text="{app:Text 'ゲームに適用します', 'Apply to the Game'}" />
+        <ScrollViewer MaxHeight="360">
+          <StackPanel Spacing="10">
+            <ItemsControl ItemsSource="{Binding Changes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Warnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="warning" Text="{Binding}" Margin="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <TextBlock Classes="note" Text="{app:Text '今の設定はバックアップに残ります。次にゲームを起動したときに反映されます。', 'Your current settings are kept as a backup. The changes take effect the next time you start the game.'}" />
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+          <Button Content="{app:Text 'やめる', 'Cancel'}" Command="{Binding CloseCommand}" IsCancel="True" />
+          <Button Classes="primary" Content="{app:Text '適用する', 'Apply'}" Command="{Binding ApplyCommand}" IsDefault="True" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:CaptureDialog">
+      <StackPanel Spacing="14" Width="440">
+        <TextBlock Classes="heading" Text="{Binding Title}" />
+        <TextBlock Classes="note" Text="{app:Text '組み合わせるときは、1 つ目を押したまま 2 つ目を押して離します。', 'For a combination, hold the first button, then press and release the second.'}" />
+        <Border Name="CaptureArea" Background="{StaticResource Control}" CornerRadius="8" Height="90">
+          <Panel>
+            <app:TokenList ItemsSource="{Binding Tokens}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <TextBlock Classes="note" Text="{app:Text 'マウスのボタンはこの枠の中で押します', 'Press mouse buttons inside this box'}" IsVisible="{Binding !IsGamepad}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" />
+          </Panel>
+        </Border>
+        <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="{app:Text 'やめる', 'Cancel'}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" Focusable="False" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:RestoreDialog">
+      <StackPanel Spacing="14" Width="440">
+        <TextBlock Classes="heading" Text="{app:Text 'バックアップから復元', 'Restore Backup'}" />
+        <TextBlock Classes="note" Text="{app:Text '適用する前の設定です。ゲームを終了してから復元します。', 'These are your settings from before each apply. Close the game before restoring.'}" />
+        <TextBlock Text="{app:Text 'バックアップはまだありません。', 'There are no backups yet.'}" IsVisible="{Binding IsEmpty}" />
+        <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" MaxHeight="300" IsVisible="{Binding !IsEmpty}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:BackupItem">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+          <Button Content="{app:Text 'やめる', 'Cancel'}" Command="{Binding CloseCommand}" IsCancel="True" />
+          <Button Classes="primary" Content="{app:Text '復元する', 'Restore'}" Command="{Binding RestoreCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ProfilesDialog">
+      <StackPanel Spacing="14" Width="520">
+        <TextBlock Classes="heading" Text="{app:Text 'プロファイルの管理', 'Manage Profiles'}" />
+        <TextBlock Classes="note" Text="{app:Text '別の PC へは、書き出したファイルを取り込みます。', 'To use a profile on another PC, export it here and import the file there.'}" />
+        <ListBox ItemsSource="{Binding Names}" SelectedItem="{Binding Selected}" MaxHeight="240" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding NewName}" />
+          <Button Grid.Column="1" Content="{app:Text '名前を変える', 'Rename'}" Command="{Binding RenameCommand}" />
+        </Grid>
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <Button Content="{app:Text '複製', 'Duplicate'}" Command="{Binding DuplicateCommand}" />
+          <Button Content="{app:Text '削除', 'Delete'}" Command="{Binding DeleteCommand}" />
+          <Button Content="{app:Text 'ファイルに書き出す', 'Export to File'}" Command="{Binding ExportCommand}" />
+          <Button Content="{app:Text 'ファイルから取り込む', 'Import from File'}" Command="{Binding ImportCommand}" />
+        </WrapPanel>
+        <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="{app:Text '閉じる', 'Close'}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" IsCancel="True" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:SettingsDialog">
+      <DockPanel Width="620" MaxHeight="560">
+        <TextBlock DockPanel.Dock="Top" Classes="heading" Text="{app:Text '詳細設定', 'Settings'}" Margin="0,0,0,14" />
+        <Button DockPanel.Dock="Bottom" Content="{app:Text '閉じる', 'Close'}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" IsCancel="True" Margin="0,14,0,0" />
+        <ScrollViewer>
+          <StackPanel Spacing="18" Margin="0,0,14,0">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{app:Text '言語 / Language', 'Language / 言語'}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="Language">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LanguageItem">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <CheckBox IsChecked="{Binding PlayStationLabels}" Content="{app:Text 'ボタンを PlayStation の表記で出す', 'Show PlayStation button names'}" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{app:Text 'ゲーム内の設定画面での連動', 'Links in the In-Game Settings'}" FontWeight="Bold" />
+              <TextBlock Classes="note" Text="{app:Text 'ゲーム内の設定画面で 1 つを変えると、組の操作も同じボタンになります。外すと別々に変えられます。このアプリでの変更には影響しません。', 'Changing one action in the in-game settings also changes the actions linked to it. Clear a check box to change them separately. Links do not affect changes made in this app.'}" />
+              <ItemsControl ItemsSource="{Binding Links}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LinkItem">
+                    <CheckBox IsChecked="{Binding IsLinked}" Content="{Binding Label}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding HasAccount}">
+      <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1" Padding="16,10">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{app:Text 'バックアップから復元', 'Restore Backup'}" Command="{Binding RestoreBackupCommand}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="muted" Text="{app:Text 'アカウント', 'Account'}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" AutomationProperties.Name="{app:Text 'アカウント', 'Account'}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccountItem">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="muted" Text="{app:Text 'プロファイル', 'Profile'}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfile}" MinWidth="120" AutomationProperties.Name="{app:Text 'プロファイル', 'Profile'}" />
+            <Button Content="{app:Text 'プロファイルの管理', 'Manage Profiles'}" Command="{Binding ManageProfilesCommand}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Row="1" Margin="16,10,16,0" Padding="14,8" CornerRadius="8" Background="{StaticResource Paper}" BorderBrush="{StaticResource Warning}" BorderThickness="1"
+              IsVisible="{Binding ExternalChange, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" Margin="12,0,0,0">
+            <Button Classes="primary" Content="{app:Text 'プロファイルを適用し直す', 'Reapply Profile'}" Command="{Binding ApplyCommand}" />
+            <Button Content="{app:Text 'ゲームの設定を取り込む', 'Use Game Settings'}" Command="{Binding RevertCommand}" />
+          </StackPanel>
+          <TextBlock Classes="warning" Text="{Binding ExternalChange}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <DockPanel Grid.Row="2" Margin="16,10,16,8">
+        <TextBox DockPanel.Dock="Right" Text="{Binding Search}" Watermark="{app:Text '操作を検索', 'Search actions'}" Width="180" IsEnabled="{Binding !IsButtonView}" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="-1">
+            <RadioButton Classes="segment" GroupName="Device" CornerRadius="8,0,0,8" Content="{app:Text 'ゲームパッド', 'Gamepad'}" IsChecked="{Binding IsGamepad}" />
+            <RadioButton Classes="segment" GroupName="Device" CornerRadius="0,8,8,0" Content="{app:Text 'キーボード・マウス', 'Keyboard &amp; Mouse'}" IsChecked="{Binding !IsGamepad}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="-1">
+            <RadioButton Classes="segment" GroupName="View" CornerRadius="8,0,0,8" Content="{app:Text '操作の一覧', 'By Action'}" IsChecked="{Binding !IsButtonView}" />
+            <RadioButton Classes="segment" GroupName="View" CornerRadius="0,8,8,0" Content="{app:Text 'ボタンの一覧', 'By Button'}" IsChecked="{Binding IsButtonView}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsButtonView}">
+            <TextBlock Classes="muted" Text="{app:Text '場面', 'Context'}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding Scenes}" SelectedItem="{Binding SelectedScene}" AutomationProperties.Name="{app:Text '場面', 'Context'}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SceneItem">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <Button Content="{app:Text '詳細設定', 'Settings'}" Command="{Binding OpenSettingsCommand}" />
+        </StackPanel>
+      </DockPanel>
+
+      <Grid Grid.Row="3" ColumnDefinitions="*,400" ColumnSpacing="16" Margin="16,0,16,16">
+        <Border Classes="panel" IsVisible="{Binding !IsButtonView}">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="5*,5*,4*" Margin="14,8">
+                <TextBlock Classes="note" Text="{app:Text '操作', 'Action'}" />
+                <TextBlock Grid.Column="1" Classes="note" Text="{app:Text '割り当て', 'Binding'}" />
+                <TextBlock Grid.Column="2" Classes="note" Text="{app:Text 'ゲーム内の設定画面', 'In-Game Settings'}" />
+              </Grid>
+            </Border>
+            <ListBox Name="ActionList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0" />
+                  <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+                  <Setter Property="BorderThickness" Value="0,0,0,1" />
+                </Style>
+                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                  <Setter Property="Background" Value="{StaticResource Selected}" />
+                </Style>
+              </ListBox.Styles>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <Border Classes="panel" IsVisible="{Binding IsButtonView}">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" DataContext="{Binding Buttons}">
+            <StackPanel x:DataType="vm:ButtonTable">
+              <StackPanel Orientation="Horizontal" Margin="14,8">
+                <TextBlock Classes="note" Text="{app:Text 'ボタン', 'Button'}" Width="136" />
+                <ItemsControl ItemsSource="{Binding Columns}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Classes="note" Text="{Binding}" Width="190" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ButtonRow">
+                    <Border BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0" Padding="14,5">
+                      <StackPanel Orientation="Horizontal">
+                        <Panel Width="136">
+                          <Border Classes="key" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding Button}" FontWeight="Bold" HorizontalAlignment="Center" />
+                          </Border>
+                        </Panel>
+                        <ItemsControl ItemsSource="{Binding Cells}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ButtonCell">
+                              <Panel Width="190">
+                                <TextBlock Classes="note" Text="{app:Text '空き', 'Free'}" IsVisible="{Binding IsFree}" Margin="4,2" />
+                                <ItemsControl ItemsSource="{Binding Actions}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ActionLink">
+                                      <Button Classes="cell" Command="{Binding Select}">
+                                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                                      </Button>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </Panel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="1" Classes="panel">
+          <Panel>
+            <TextBlock Classes="muted" Text="{app:Text '一覧から操作を選ぶと、ここで割り当てを変えられます。', 'Select an action from the list to change its bindings here.'}" TextWrapping="Wrap" Margin="16"
+                       IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}" />
+            <ScrollViewer IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ContentControl Content="{Binding Editor}">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate x:DataType="vm:EditorViewModel">
+                    <app:EditorView />
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+            </ScrollViewer>
+          </Panel>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="4" Background="{StaticResource Paper}" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0" Padding="16,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+            <Button Content="{app:Text '変更を取り消す', 'Discard Changes'}" Command="{Binding RevertCommand}" />
+            <Button Classes="primary" Content="{app:Text 'ゲームに適用', 'Apply to Game'}" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ChangeText}" />
+            <TextBlock Classes="warning" Text="{Binding Notice}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <StackPanel IsVisible="{Binding !HasAccount}" Spacing="16" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" IsVisible="{Binding HasManyAccounts}" HorizontalAlignment="Center">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:AccountItem">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Text="{Binding EmptyMessage}" TextWrapping="Wrap" />
+      <Button Classes="primary" Content="{app:Text 'ゲームのフォルダーを選ぶ', 'Choose Game Folder'}" Command="{Binding PickGameFolderCommand}" IsVisible="{Binding NeedsGame}" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Border Background="#8C000000" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{StaticResource Paper}" CornerRadius="8" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ContentControl Name="DialogHost" Content="{Binding Dialog}" />
+      </Border>
+    </Border>
+  </Panel>
+</Window>

@@ -1,0 +1,22 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: ./check.sh
+      - run: VERSION="${GITHUB_REF_NAME#v}" ./publish.sh
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes publish/*.zip publish/SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}

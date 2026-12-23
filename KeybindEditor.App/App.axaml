@@ -1,0 +1,122 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KeybindEditor.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Surface" Color="#0E1118" />
+    <SolidColorBrush x:Key="Paper" Color="#151A26" />
+    <SolidColorBrush x:Key="Control" Color="#1C2333" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#6A7288" />
+    <SolidColorBrush x:Key="Divider" Color="#24A3B0D0" />
+    <SolidColorBrush x:Key="Primary" Color="#5AC8F5" />
+    <SolidColorBrush x:Key="OnPrimary" Color="#0A1220" />
+    <SolidColorBrush x:Key="Changed" Color="#E8B45A" />
+    <SolidColorBrush x:Key="Warning" Color="#FFB74D" />
+    <SolidColorBrush x:Key="Text" Color="#E6EAF5" />
+    <SolidColorBrush x:Key="Muted" Color="#98A2BD" />
+    <SolidColorBrush x:Key="Selected" Color="#1F5AC8F5" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#5AC8F5" RegionColor="#0E1118" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource Surface}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="FontFamily" Value="Yu Gothic UI, Meiryo UI, Noto Sans CJK JP, sans-serif" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{StaticResource Warning}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource Paper}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Background" Value="{StaticResource Control}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="MinWidth" Value="28" />
+    </Style>
+    <Style Selector="Button, ComboBox, TextBox, NumericUpDown">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ComboBox, TextBox, NumericUpDown">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Background" Value="{StaticResource Control}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{StaticResource Control}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{StaticResource Primary}" />
+      <Setter Property="Foreground" Value="{StaticResource OnPrimary}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Primary}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Primary}" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <Style Selector="Button.cell">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="RadioButton.segment">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Box" Background="{StaticResource Control}" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="12,6">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.segment:checked /template/ Border#Box">
+      <Setter Property="Background" Value="#384152" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="RadioButton.segment:focus-visible /template/ Border#Box">
+      <Setter Property="BorderBrush" Value="{StaticResource Primary}" />
+    </Style>
+  </Application.Styles>
+</Application>

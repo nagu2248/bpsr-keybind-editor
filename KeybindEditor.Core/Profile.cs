@@ -1,0 +1,122 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using static KeybindEditor.Core.Localization;
+
+namespace KeybindEditor.Core;
+
+/// <summary>
+/// 利用者の設定の正。ゲームの既定との差だけを持つ。
+/// ゲームは更新のときに重複・固定の枠・足した枠を落とすので、保存ファイルでなくこちらから適用し直す。
+/// </summary>
+public sealed record Profile
+{
+    public const int CurrentSchemaVersion = 1;
+
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    public int SchemaVersion { get; init; } = CurrentSchemaVersion;
+    public required string Name { get; init; }
+
+    /// <summary>差を取った既定の <see cref="InputConfiguration.Version"/>。</summary>
+    public required int ConfigurationVersion { get; init; }
+
+    public IReadOnlyList<ProfileBinding> Bindings { get; init; } = [];
+    public IReadOnlyList<ProfileModifiers> Modifiers { get; init; } = [];
+
+    /// <summary>設定画面での連動を外した組（<see cref="ActionGroup.Id"/>）。</summary>
+    public IReadOnlyList<int> UnlinkedGroups { get; init; } = [];
+
+    /// <summary>既定と今の設定の差を取る。</summary>
+    public static Profile Capture(string name, InputConfiguration defaults, InputConfiguration current)
+    {
+        var bindings =
+            from scheme in current.ControlSchemes ?? []
+            from action in scheme.ActionBindings ?? []
+            from category in Enum.GetValues<DeviceCategory>()
+            let slots = BindingSlots.Read(action, category)
+            let original = defaults.FindBindings(scheme.Id, action.ActionId) is { } source ? BindingSlots.Read(source, category) : []
+            where !BindingSlots.AreEqual(slots, original)
+            select new ProfileBinding(scheme.Id, action.ActionId, current.FindDefinition(action.ActionId)?.ActionName.Value, category, slots);
+
+        var modifiers =
+            from schemeGroup in current.SchemeGroups ?? []
+            from category in Enum.GetValues<DeviceCategory>()
+            let enabled = schemeGroup.ModifierConfiguration?.Enabled(category) ?? []
+            let original = defaults.SchemeGroups?.Find(candidate => candidate.Id == schemeGroup.Id)?.ModifierConfiguration?.Enabled(category) ?? []
+            where !enabled.ToHashSet().SetEquals(original)
+            select new ProfileModifiers(schemeGroup.Id, category, enabled);
+
+        var currentGroups = (current.ActionGroups ?? []).Select(group => group.Id).ToHashSet();
+        return new Profile
+        {
+            Name = name,
+            ConfigurationVersion = current.Version,
+            Bindings = [.. bindings],
+            Modifiers = [.. modifiers],
+            UnlinkedGroups = [.. (defaults.ActionGroups ?? []).Select(group => group.Id).Where(id => !currentGroups.Contains(id))],
+        };
+    }
+
+    /// <summary>変更を重ねる。同じ項目は変更の側を使う。</summary>
+    internal Profile With(string name, Profile changes) => this with
+    {
+        Name = name,
+        Bindings = Overlay(Bindings, changes.Bindings, entry => (entry.SchemeId, entry.ActionId, entry.Device)),
+        Modifiers = Overlay(Modifiers, changes.Modifiers, entry => (entry.SchemeGroupId, entry.Device)),
+        UnlinkedGroups = [.. UnlinkedGroups.Union(changes.UnlinkedGroups)],
+    };
+
+    private static List<T> Overlay<T, TKey>(IReadOnlyList<T> source, IReadOnlyList<T> changes, Func<T, TKey> key)
+    {
+        var changed = changes.Select(key).ToHashSet();
+        return [.. source.Where(entry => !changed.Contains(key(entry))), .. changes];
+    }
+
+    public static Profile FromJson(string json)
+    {
+        try
+        {
+            var profile = JsonSerializer.Deserialize<Profile>(json, Options) ?? throw new SaveFormatException(Localize("プロファイルが空", "The profile is empty."));
+            return profile.SchemaVersion == CurrentSchemaVersion
+                ? profile
+                : throw new SaveFormatException(Localize($"プロファイルの形式 {profile.SchemaVersion} に対応していない（対応: {CurrentSchemaVersion}）", $"Profile format {profile.SchemaVersion} is not supported (supported: {CurrentSchemaVersion})."));
+        }
+        catch (JsonException error)
+        {
+            throw new SaveFormatException(Localize($"プロファイルを読めない: {error.Message}", $"The profile could not be read: {error.Message}"));
+        }
+    }
+
+    public string ToJson() => JsonSerializer.Serialize(this, Options);
+}
+
+/// <summary>1 つの場面・操作・装置の割り当ての全部（既定と違うものだけを持つ）。</summary>
+/// <param name="ActionName">操作の内部名。番号の意味が版で変わったことに気付くために持つ。</param>
+public sealed record ProfileBinding(
+    int SchemeId, int ActionId, string? ActionName, DeviceCategory Device, IReadOnlyList<IReadOnlyList<ProfileKey>> Slots);
+
+public sealed record ProfileModifiers(int SchemeGroupId, DeviceCategory Device, IReadOnlyList<int> Enabled);
+
+/// <summary>割り当て 1 つ。番号の意味は <see cref="Binding"/> と同じ。</summary>
+public sealed record ProfileKey(InputDevice Device, int Element, int Modifier = 0, int Axis = 0, int Direction = 0)
+{
+    public static ProfileKey From(Binding binding) =>
+        new(binding.Device, binding.ElementId, binding.ModifierElementId, binding.AxisType, binding.Direction);
+
+    public Binding ToBinding() => new()
+    {
+        DeviceType = (int)Device,
+        ElementId = Element,
+        ModifierElementId = Modifier,
+        AxisType = Axis,
+        Direction = Direction,
+    };
+}

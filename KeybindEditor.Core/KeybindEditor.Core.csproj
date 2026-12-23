@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="KeybindEditor.Core.Tests" />
+    <InternalsVisibleTo Include="KeybindEditor.App.Tests" />
+  </ItemGroup>
+</Project>

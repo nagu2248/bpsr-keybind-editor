@@ -1,0 +1,53 @@
+using Xunit;
+
+namespace KeybindEditor.Core.Tests;
+
+public sealed class EditSessionTests
+{
+    private const int Play = 1;
+    private const int Jump = 3;
+    private const int AutoRun = 99;
+
+    private readonly EditSession _session = new(InputConfiguration.Parse(Fixture.EditedInGame), Fixture.Game);
+
+    [Fact]
+    public void 変えてから元に戻すと保存と同じ内容になる()
+    {
+        Assert.Empty(_session.Changes.Bindings);
+        var original = _session.Slots(Play, Jump, DeviceCategory.Gamepad);
+        _session.SetSlots(_session.SchemesOf(Jump), Jump, DeviceCategory.Gamepad, [[new ProfileKey(InputDevice.Gamepad, 6)]]);
+        Assert.Equal(_session.SchemesOf(Jump).Count, _session.Changes.Bindings.Count);
+
+        _session.SetSlots(_session.SchemesOf(Jump), Jump, DeviceCategory.Gamepad, original);
+        Assert.Empty(_session.Changes.Bindings);
+    }
+
+    [Fact]
+    public void 新しい修飾キーを使うと有効になり_押すと発動する()
+    {
+        const int l3 = 19;
+        _session.SetSlots([Play], AutoRun, DeviceCategory.Gamepad, [[new ProfileKey(InputDevice.Gamepad, 16, Modifier: l3)]]);
+        Assert.Equal([AutoRun], InputRules.Triggered(_session.Current, [Play], new Chord(InputDevice.Gamepad, 16, l3)).Select(action => action.ActionId));
+    }
+
+    [Fact]
+    public void 版の違う保存でも編集でき_ほかの項目は残る()
+    {
+        var saved = InputConfiguration.Parse(Fixture.EditedInGame);
+        saved.Version++;
+        var session = new EditSession(saved, Fixture.Game);
+        session.SetSlots([Play], Jump, DeviceCategory.Gamepad, [[new ProfileKey(InputDevice.Gamepad, 6)]]);
+        Assert.False(session.IsKnownVersion);
+        Assert.Equal(Jump, Assert.Single(session.Changes.Bindings).ActionId);
+    }
+
+    [Fact]
+    public void 押して設定は先に押したボタンを修飾キーにする()
+    {
+        var capture = new ChordCapture();
+        capture.Press(InputDevice.Gamepad, 17);
+        capture.Press(InputDevice.Gamepad, 19);
+        Assert.Equal(new Chord(InputDevice.Gamepad, 19, 17), capture.Release(InputDevice.Gamepad, 17));
+        Assert.Null(capture.Release(InputDevice.Gamepad, 19));
+    }
+}
