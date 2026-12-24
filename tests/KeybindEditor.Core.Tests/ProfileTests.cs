@@ -12,7 +12,7 @@ public sealed class ProfileTests
     public void ゲームで変えた設定を取り出して既定へ適用すると同じ割り当てになる()
     {
         var edited = InputConfiguration.Parse(Fixture.EditedInGame);
-        var profile = Profile.FromJson(Profile.Capture("試験", Fixture.Defaults(), edited).ToJson());
+        var profile = Profile.FromJson(Profile.Capture("テスト", Fixture.Defaults(), edited).ToJson());
         Assert.NotEmpty(profile.Bindings);
 
         var applied = ProfileApplier.Apply(Fixture.Defaults(), Fixture.Defaults(), profile);
@@ -51,7 +51,7 @@ public sealed class ProfileTests
         Assert.Equal(Fixture.Defaults().ToBytes(), ProfileApplier.Apply(applied, Fixture.Defaults(), Empty()).ToBytes());
     }
 
-    /// <summary>ゲームはメニュー画面のジャンプなどに、割り当てを持たせたまま無効の旗を立てている。</summary>
+    /// <summary>ゲームはメニュー画面のジャンプなどに、割り当てを持たせたまま無効のフラグを立てている。</summary>
     [Fact]
     public void ゲームが無効にした場面の操作を有効にしない()
     {
@@ -67,7 +67,7 @@ public sealed class ProfileTests
     public void ゲームが書いた設定に同じ内容のプロファイルを適用しても変わらない()
     {
         var edited = InputConfiguration.Parse(Fixture.EditedInGame);
-        var applied = ProfileApplier.Apply(edited, Fixture.Defaults(), Profile.Capture("試験", Fixture.Defaults(), edited));
+        var applied = ProfileApplier.Apply(edited, Fixture.Defaults(), Profile.Capture("テスト", Fixture.Defaults(), edited));
         applied.PlayerBindingOverrides = edited.PlayerBindingOverrides;
         Assert.Equal(edited.ToBytes(), applied.ToBytes());
     }

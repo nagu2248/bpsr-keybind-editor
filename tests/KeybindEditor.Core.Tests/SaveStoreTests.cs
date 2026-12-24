@@ -20,7 +20,7 @@ public sealed class SaveStoreTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [Fact]
-    public void 書き込んで退避から戻すと元のファイルに一致する()
+    public void 書き込んでバックアップから戻すと元のファイルに一致する()
     {
         var original = File.ReadAllBytes(_file);
         var location = Assert.Single(Store.Discover());

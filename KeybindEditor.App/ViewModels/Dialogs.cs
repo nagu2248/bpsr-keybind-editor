@@ -31,7 +31,7 @@ public sealed partial class ConfirmDialog(MainViewModel owner, IReadOnlyList<str
     private void Apply() => Owner.WriteToGame();
 }
 
-/// <summary>「押して設定」。ゲームパッドは <see cref="Poll"/>、キーボードとマウスはウィンドウからの通知で読む。</summary>
+/// <summary>「入力して設定」。ゲームパッドは <see cref="Poll"/>、キーボードとマウスはウィンドウからの通知で読む。</summary>
 public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory device, Action<Chord> assign) : DialogViewModel(owner)
 {
     private readonly ChordCapture _capture = new();
@@ -40,8 +40,8 @@ public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory de
 
     public bool IsGamepad { get; } = device == DeviceCategory.Gamepad;
     public string Title => IsGamepad
-        ? Localize("コントローラーのボタンを押してください", "Press a controller button")
-        : Localize("キーかマウスのボタンを押してください", "Press a key or mouse button");
+        ? Localize("割り当てるボタンを押してください", "Press a controller button")
+        : Localize("割り当てるキーまたはマウスボタンを押してください", "Press a key or mouse button");
 
     [ObservableProperty]
     public partial IReadOnlyList<Token> Tokens { get; private set; } = [];
@@ -54,7 +54,7 @@ public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory de
         if (!IsGamepad) return;
         var pressed = gamepad.Pressed();
         Problem = pressed is null
-            ? Localize("コントローラーが見つかりません。つなぐか、一覧からボタンを選んでください。", "No controller found. Connect one, or choose a button from the list.")
+            ? Localize("ゲームパッドが見つかりません。接続するか、一覧からボタンを選択してください。", "No controller found. Connect one, or choose a button from the list.")
             : null;
         if (pressed is null) return;
         // 開いた時点で押していたボタンは、離すまで数えない
@@ -75,7 +75,7 @@ public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory de
         }
         else
         {
-            Problem = Localize("ゲームはこのキーを読み取りません。別のキーを押してください。", "The game does not read this key. Press another key.");
+            Problem = Localize("このキーはゲームが対応していません。別のキーを押してください。", "The game does not support this key. Press another key.");
         }
     }
 
@@ -83,7 +83,7 @@ public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory de
     {
         if (element is not { } value || _capture.Release(source, value) is not { } chord || Owner.Dialog != this) return;
         Close();
-        // マウスのボタンは修飾キーにできない（修飾キーの番号はキーボードのキーとして読まれる）
+        // マウスのボタンは補助キーにできない（補助キーの番号はキーボードのキーとして読まれる）
         assign(chord);
     }
 }
@@ -173,7 +173,7 @@ public sealed partial class ProfilesDialog : DialogViewModel
 
     private void Add(Profile profile)
     {
-        var name = _profiles.UnusedName(ProfileStore.IsValidName(profile.Name) ? profile.Name : Localize("取り込み", "Imported"));
+        var name = _profiles.UnusedName(ProfileStore.IsValidName(profile.Name) ? profile.Name : Localize("インポート", "Imported"));
         _profiles.Save(profile with { Name = name });
         Reload(name);
         Owner.OnProfilesChanged();

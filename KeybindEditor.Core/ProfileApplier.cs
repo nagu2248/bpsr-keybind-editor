@@ -15,7 +15,7 @@ public static class ProfileApplier
     public static InputConfiguration Apply(InputConfiguration current, InputConfiguration? defaults, Profile profile)
     {
         if (defaults is not null && defaults.Version != current.Version)
-            throw new ArgumentException($"既定の版 {defaults.Version} が保存の版 {current.Version} と違う", nameof(defaults));
+            throw new ArgumentException($"デフォルトのバージョン {defaults.Version} がセーブデータのバージョン {current.Version} と異なります", nameof(defaults));
 
         var result = current.Clone();
         // 既定の中の一覧をそのまま使い回して書き換えるので、写しを渡す
@@ -24,17 +24,17 @@ public static class ProfileApplier
         foreach (var entry in profile.Bindings)
         {
             var action = result.FindBindings(entry.SchemeId, entry.ActionId)
-                ?? throw new SaveFormatException(Localize($"場面 {entry.SchemeId} に操作 {entry.ActionId}（{entry.ActionName}）が無い", $"Context {entry.SchemeId} has no action {entry.ActionId} ({entry.ActionName})."));
+                ?? throw new SaveFormatException(Localize($"システム {entry.SchemeId} に操作 {entry.ActionId}（{entry.ActionName}）がありません", $"Context {entry.SchemeId} has no action {entry.ActionId} ({entry.ActionName})."));
             var name = result.FindDefinition(entry.ActionId)?.ActionName.Value;
             if (entry.ActionName is not null && name != entry.ActionName)
-                throw new SaveFormatException(Localize($"操作 {entry.ActionId} が {entry.ActionName} から {name} に変わっている", $"Action {entry.ActionId} has changed from {entry.ActionName} to {name}."));
+                throw new SaveFormatException(Localize($"操作 {entry.ActionId} が {entry.ActionName} から {name} に変更されています", $"Action {entry.ActionId} has changed from {entry.ActionName} to {name}."));
             BindingSlots.Write(action, entry.Device, entry.Slots);
         }
 
         foreach (var entry in profile.Modifiers)
         {
             var modifiers = result.SchemeGroups?.Find(group => group.Id == entry.SchemeGroupId)?.ModifierConfiguration
-                ?? throw new SaveFormatException(Localize($"場面の組 {entry.SchemeGroupId} が無い", $"Context group {entry.SchemeGroupId} does not exist."));
+                ?? throw new SaveFormatException(Localize($"システムのグループ {entry.SchemeGroupId} がありません", $"Context group {entry.SchemeGroupId} does not exist."));
             SetEnabled(modifiers, entry.Device, [.. entry.Enabled]);
         }
 

@@ -1,6 +1,6 @@
 namespace KeybindEditor.Core;
 
-/// <summary>「押して設定」の入力から、修飾キーと主のボタンを決める。最初に離した時点で、最後に押したボタンが主、最初に押したボタンが修飾キーになる。</summary>
+/// <summary>「入力して設定」の入力から、補助キーと主のボタンを決める。最初に離した時点で、最後に押したボタンが主、最初に押したボタンが補助キーになる。</summary>
 public sealed class ChordCapture
 {
     private readonly List<(InputDevice Device, int ElementId)> _held = [];

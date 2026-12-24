@@ -38,8 +38,8 @@ public sealed class InputConfiguration : TolerantObject
     public static InputConfiguration Parse(ReadOnlyMemory<byte> bytes)
     {
         var reader = new TolerantReader(bytes);
-        var result = InputConfigurationFormat.Read(reader) ?? throw new SaveFormatException(Localize("キー設定が空", "The key settings are empty."));
-        return reader.AtEnd ? result : throw new SaveFormatException(Localize("キー設定の後に余りがある", "There is extra data after the key settings."));
+        var result = InputConfigurationFormat.Read(reader) ?? throw new SaveFormatException(Localize("キー設定が空です", "The key settings are empty."));
+        return reader.AtEnd ? result : throw new SaveFormatException(Localize("キー設定の末尾に余分なデータがあります", "There is extra data after the key settings."));
     }
 
     public byte[] ToBytes()
@@ -71,7 +71,7 @@ public sealed class ActionBindings : TolerantObject
     public int ActionId { get; set; }
     public List<BindingGroup>? BindingGroup { get; set; }
 
-    /// <summary>この場面で操作を無効にする装置の旗（<see cref="DeviceCategory"/>）。立っている装置の枠は読み飛ばされる。</summary>
+    /// <summary>この場面で操作を無効にするデバイスのフラグ（<see cref="DeviceCategory"/>）。立っているデバイスの枠は読み飛ばされる。</summary>
     public int PlaceholderFlag { get; set; }
 }
 
@@ -92,7 +92,7 @@ public sealed class Binding : TolerantObject
     public int ElementId { get; set; }
     public int AxisType { get; set; }
 
-    /// <summary>修飾キー。0 は無し。</summary>
+    /// <summary>補助キー。0 は無し。</summary>
     public int ModifierElementId { get; set; }
 
     public InputDevice Device => (InputDevice)DeviceType;
@@ -145,7 +145,7 @@ public sealed class ActionGroup : TolerantObject
     public List<int>? ActionIds { get; set; }
 }
 
-/// <summary>修飾キーを共有する場面の組。</summary>
+/// <summary>補助キーを共有する場面の組。</summary>
 public sealed class SchemeGroup : TolerantObject
 {
     public int Id { get; set; }
@@ -160,12 +160,12 @@ public sealed class ModifierConfiguration : TolerantObject
     public List<int>? GamepadDefaultEnabled { get; set; }
     public List<int>? GamepadEnabled { get; set; }
 
-    /// <summary>有効な修飾キー。利用者が変えていなければ既定の一覧。</summary>
+    /// <summary>有効な補助キー。利用者が変えていなければ既定の一覧。</summary>
     public IReadOnlyList<int> Enabled(DeviceCategory category) =>
         (category == DeviceCategory.Gamepad ? GamepadEnabled ?? GamepadDefaultEnabled : KeyboardEnabled ?? KeyboardDefaultEnabled) ?? [];
 }
 
-/// <summary>割り当てを変える単位の装置。値は <c>EInputDeviceCategoryFlag</c> と同じ。</summary>
+/// <summary>割り当てを変える単位のデバイス。値は <c>EInputDeviceCategoryFlag</c> と同じ。</summary>
 public enum DeviceCategory
 {
     KeyboardMouse = 2,
@@ -174,7 +174,7 @@ public enum DeviceCategory
 
 public static class DeviceCategories
 {
-    /// <summary>画面のタッチなど、このアプリが触らない装置は null。</summary>
+    /// <summary>画面のタッチなど、このアプリが触らないデバイスは null。</summary>
     public static DeviceCategory? Of(InputDevice device) => device switch
     {
         InputDevice.Keyboard or InputDevice.Mouse => DeviceCategory.KeyboardMouse,
@@ -182,6 +182,6 @@ public static class DeviceCategories
         _ => null,
     };
 
-    /// <summary>枠の装置。割り当てを 1 つも持たない枠は null。</summary>
+    /// <summary>枠のデバイス。割り当てを 1 つも持たない枠は null。</summary>
     public static DeviceCategory? Of(BindingGroup group) => group.Bindings is [var first, ..] ? Of(first.Device) : null;
 }

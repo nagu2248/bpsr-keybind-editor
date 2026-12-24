@@ -84,21 +84,21 @@ public sealed record Profile
     {
         try
         {
-            var profile = JsonSerializer.Deserialize<Profile>(json, Options) ?? throw new SaveFormatException(Localize("プロファイルが空", "The profile is empty."));
+            var profile = JsonSerializer.Deserialize<Profile>(json, Options) ?? throw new SaveFormatException(Localize("プロファイルが空です", "The profile is empty."));
             return profile.SchemaVersion == CurrentSchemaVersion
                 ? profile
-                : throw new SaveFormatException(Localize($"プロファイルの形式 {profile.SchemaVersion} に対応していない（対応: {CurrentSchemaVersion}）", $"Profile format {profile.SchemaVersion} is not supported (supported: {CurrentSchemaVersion})."));
+                : throw new SaveFormatException(Localize($"プロファイル形式 {profile.SchemaVersion} には対応していません（対応: {CurrentSchemaVersion}）", $"Profile format {profile.SchemaVersion} is not supported (supported: {CurrentSchemaVersion})."));
         }
         catch (JsonException error)
         {
-            throw new SaveFormatException(Localize($"プロファイルを読めない: {error.Message}", $"The profile could not be read: {error.Message}"));
+            throw new SaveFormatException(Localize($"プロファイルを読み込めません: {error.Message}", $"The profile could not be read: {error.Message}"));
         }
     }
 
     public string ToJson() => JsonSerializer.Serialize(this, Options);
 }
 
-/// <summary>1 つの場面・操作・装置の割り当ての全部（既定と違うものだけを持つ）。</summary>
+/// <summary>1 つの場面・操作・デバイスの割り当ての全部（既定と違うものだけを持つ）。</summary>
 /// <param name="ActionName">操作の内部名。番号の意味が版で変わったことに気付くために持つ。</param>
 public sealed record ProfileBinding(
     int SchemeId, int ActionId, string? ActionName, DeviceCategory Device, IReadOnlyList<IReadOnlyList<ProfileKey>> Slots);

@@ -4,8 +4,8 @@ using KeybindEditor.Core.GameFiles;
 namespace KeybindEditor.Core.Tests;
 
 /// <summary>
-/// 試験に使うゲームの既定と保存。環境変数 <c>BPSR_GAME_FOLDER</c> があれば、そこにあるゲーム（ASIA）の既定を使い、
-/// 無ければ、試験が使う操作だけを持つ <see cref="SampleGame"/> を使う。
+/// テストに使うゲームの既定と保存。環境変数 <c>BPSR_GAME_FOLDER</c> があれば、そこにあるゲーム（ASIA）の既定を使い、
+/// 無ければ、テストが使う操作だけを持つ <see cref="SampleGame"/> を使う。
 /// </summary>
 internal static class Fixture
 {
@@ -21,7 +21,7 @@ internal static class Fixture
 
     public static InputConfiguration Defaults() => Game.Defaults();
 
-    /// <summary>ゲームの設定画面で 3 つの割り当てと有効な修飾キーを変えた設定。</summary>
+    /// <summary>ゲームの設定画面で 3 つの割り当てと有効な補助キーを変えた設定。</summary>
     public static byte[] EditedInGame
     {
         get

@@ -8,16 +8,16 @@ internal static class Commands
 {
     public const string Usage = """
         使い方:
-          keybind-editor show [--scene <番号>]                今の割り当て
-          keybind-editor diff [--out <ファイル>] [--name <名前>]  既定との差と警告（--out でプロファイルに書き出す）
-          keybind-editor apply <プロファイル> [--dry-run]       既定に戻してからプロファイルを適用する
-          keybind-editor restore [<退避の名前>]                 退避の一覧・退避したファイルへ戻す
+          keybind-editor show [--scene <番号>]                現在の割り当てを表示
+          keybind-editor diff [--out <ファイル>] [--name <名前>]  デフォルトとの差分と警告を表示（--out でプロファイルにエクスポート）
+          keybind-editor apply <プロファイル> [--dry-run]       デフォルトに戻してからプロファイルを適用
+          keybind-editor restore [<バックアップ名>]              バックアップの一覧を表示、または復元
         共通:
-          --account <番号>          対象のアカウント（省くと最後に使ったもの）
-          --game <フォルダー>       ゲームのあるフォルダー（省くと最後に起動したゲームを使う）
-          --playstation             ゲームパッドのボタンを PlayStation の表記で出す
-          --keep-unknown-version    保存の版がインストールされているゲームの既定と違うときも適用する（プロファイルに無い項目は今のまま残る）
-          --save-root / --backup-root <フォルダー>  保存と退避の置き場
+          --account <番号>          対象のアカウント（省略時は最後に使用したもの）
+          --game <フォルダー>       ゲームのフォルダー（省略時は最後に起動したゲーム）
+          --playstation             ゲームパッドのボタンを PlayStation のボタン名で表示
+          --keep-unknown-version    セーブデータのバージョンがインストールされているゲームと異なる場合も適用（プロファイルに含まれない項目は変更しない）
+          --save-root / --backup-root <フォルダー>  セーブデータとバックアップの保存先
         """;
 
     public static int Run(Arguments arguments, TextWriter output)
@@ -29,7 +29,7 @@ internal static class Commands
             case "diff": Diff(store.Load(Location(store, arguments)), arguments, output); return 0;
             case "apply": Apply(store, arguments, output); return 0;
             case "restore": Restore(store, arguments, output); return 0;
-            default: throw new UsageException(arguments.Command is null ? "コマンドが無い" : $"コマンド {arguments.Command} は無い");
+            default: throw new UsageException(arguments.Command is null ? "コマンドを指定してください" : $"不明なコマンドです: {arguments.Command}");
         }
     }
 
@@ -37,7 +37,7 @@ internal static class Commands
     {
         (null, null) => SaveStore.ForCurrentUser(),
         ({ } save, { } backup) => new SaveStore(save, backup, name => Process.GetProcessesByName(name).Length > 0),
-        _ => throw new UsageException("--save-root と --backup-root は両方を渡す"),
+        _ => throw new UsageException("--save-root と --backup-root は両方指定してください"),
     };
 
     private static SaveLocation Location(SaveStore store, Arguments arguments)
@@ -46,15 +46,15 @@ internal static class Commands
         var account = arguments["--account"];
         return locations.FirstOrDefault(location => account is null || location.Account == account)
             ?? throw new UsageException(locations.Count == 0
-                ? "キー設定の保存が見つからない"
-                : $"アカウント {account} が無い（ある: {string.Join(", ", locations.Select(location => location.Account))}）");
+                ? "キー設定のセーブデータが見つかりません"
+                : $"アカウント {account} が見つかりません（候補: {string.Join(", ", locations.Select(location => location.Account))}）");
     }
 
     private static GameData Game(LoadedSave loaded, Arguments arguments)
     {
         var games = new InstalledGames(arguments["--save-root"] ?? SaveStore.CurrentUserSaveRoot);
         return games.Read(loaded.Location.Client, arguments["--game"])
-            ?? throw new UsageException($"ゲーム（{loaded.Location.Client}）が見つからない。--game でフォルダーを渡す");
+            ?? throw new UsageException($"ゲーム（{loaded.Location.Client}）が見つかりません。--game でフォルダーを指定してください");
     }
 
     private static Descriptions Describe(GameData game, Arguments arguments) => new(game.Catalog, arguments.Has("--playstation"));
@@ -66,7 +66,7 @@ internal static class Commands
         WriteHeader(loaded, game.Defaults(), output);
         int? scene = arguments["--scene"] is not { } text ? null
             : int.TryParse(text, out var number) ? number
-            : throw new UsageException($"--scene {text} は番号でない");
+            : throw new UsageException($"--scene には番号を指定してください: {text}");
         foreach (var scheme in (loaded.Configuration.ControlSchemes ?? []).Where(scheme => scene is null || scheme.Id == scene))
         {
             output.WriteLine($"\n[{scheme.Id}] {Descriptions.Scene(scheme.Id)}");
@@ -84,19 +84,19 @@ internal static class Commands
         var descriptions = Describe(game, arguments);
         var defaults = game.Defaults();
         WriteHeader(loaded, defaults, output);
-        var profile = Profile.Capture(arguments["--name"] ?? "書き出し", defaults, loaded.Configuration);
+        var profile = Profile.Capture(arguments["--name"] ?? "エクスポート", defaults, loaded.Configuration);
         WriteChanges(profile, defaults, descriptions, output);
         WriteFindings(defaults, loaded.Configuration, descriptions, output);
         if (arguments["--out"] is { } path)
         {
             File.WriteAllText(path, profile.ToJson());
-            output.WriteLine($"\nプロファイルを {path} に書いた");
+            output.WriteLine($"\nプロファイルを {path} にエクスポートしました");
         }
     }
 
     private static void Apply(SaveStore store, Arguments arguments, TextWriter output)
     {
-        var profile = Profile.FromJson(File.ReadAllText(arguments.Target ?? throw new UsageException("プロファイルのファイルを渡す")));
+        var profile = Profile.FromJson(File.ReadAllText(arguments.Target ?? throw new UsageException("プロファイルのファイルを指定してください")));
         var loaded = store.Load(Location(store, arguments));
         var game = Game(loaded, arguments);
         var descriptions = Describe(game, arguments);
@@ -105,15 +105,15 @@ internal static class Commands
 
         var isKnownVersion = defaults.Version == loaded.Configuration.Version;
         if (!isKnownVersion && !arguments.Has("--keep-unknown-version"))
-            throw new SaveRejectedException("保存の版がインストールされているゲームの既定と違う。更新の後なら、ゲームを一度起動して終了してから適用する。このまま続けるなら --keep-unknown-version を付ける");
+            throw new SaveRejectedException("セーブデータのバージョンが、インストールされているゲームと異なります。アップデート後の場合は、ゲームを一度起動して終了してから適用してください。このまま続ける場合は --keep-unknown-version を指定してください");
 
         var applied = ProfileApplier.Apply(loaded.Configuration, isKnownVersion ? defaults : null, profile);
-        output.WriteLine($"\n「{profile.Name}」を適用した後の、今の設定との差:");
+        output.WriteLine($"\n「{profile.Name}」の適用による変更点:");
         WriteChanges(Profile.Capture(profile.Name, loaded.Configuration, applied), loaded.Configuration, descriptions, output);
         WriteFindings(loaded.Configuration, applied, descriptions, output);
         if (arguments.Has("--dry-run")) return;
 
-        output.WriteLine($"\n書き込んだ。元のファイルの退避: {store.Write(loaded, applied).Directory}");
+        output.WriteLine($"\n適用しました。元のファイルのバックアップ: {store.Write(loaded, applied).Directory}");
     }
 
     private static void Restore(SaveStore store, Arguments arguments, TextWriter output)
@@ -123,25 +123,25 @@ internal static class Commands
         if (arguments.Target is not { } name)
         {
             foreach (var backup in backups) output.WriteLine(Path.GetFileName(backup.Directory));
-            if (backups.Count == 0) output.WriteLine("退避は無い");
+            if (backups.Count == 0) output.WriteLine("バックアップはありません");
             return;
         }
-        var target = backups.FirstOrDefault(backup => Path.GetFileName(backup.Directory) == name) ?? throw new UsageException($"退避 {name} が無い");
-        output.WriteLine($"{name} へ戻した。戻す前のファイルの退避: {store.Restore(location, target).Directory}");
+        var target = backups.FirstOrDefault(backup => Path.GetFileName(backup.Directory) == name) ?? throw new UsageException($"バックアップ {name} が見つかりません");
+        output.WriteLine($"{name} を復元しました。復元前のファイルのバックアップ: {store.Restore(location, target).Directory}");
     }
 
     private static void WriteHeader(LoadedSave loaded, InputConfiguration defaults, TextWriter output)
     {
-        output.WriteLine($"{loaded.Location.Client} / {loaded.Location.Account}（設定の版 {loaded.Configuration.Version}）");
-        if (loaded.Configuration.Version != defaults.Version) output.WriteLine($"注意: インストールされているゲームの既定は版 {defaults.Version}");
-        if (!loaded.IsWritable) output.WriteLine("注意: 保存の形式がこのアプリの知っているものと違うので、書き込めない");
+        output.WriteLine($"{loaded.Location.Client} / {loaded.Location.Account}（設定のバージョン {loaded.Configuration.Version}）");
+        if (loaded.Configuration.Version != defaults.Version) output.WriteLine($"注意: インストールされているゲームのバージョンは {defaults.Version} です");
+        if (!loaded.IsWritable) output.WriteLine("注意: セーブデータがこのアプリの対応していない形式のため、書き込めません");
     }
 
     private static void WriteChanges(Profile changes, InputConfiguration before, Descriptions descriptions, TextWriter output)
     {
         var lines = descriptions.Changes(before, changes);
         foreach (var line in lines) output.WriteLine($"  {line}");
-        if (lines.Count == 0) output.WriteLine("  差は無い");
+        if (lines.Count == 0) output.WriteLine("  変更点はありません");
     }
 
     private static void WriteFindings(InputConfiguration before, InputConfiguration after, Descriptions descriptions, TextWriter output)

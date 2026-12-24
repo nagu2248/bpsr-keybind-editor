@@ -154,5 +154,5 @@ internal static class InputConfigurationFormat
         (w, x) => w.WriteList(x.GamepadEnabled, w.WriteInt32));
 
     private static T Required<T>(T? item)
-        where T : TolerantObject => item ?? throw new SaveFormatException(Localize($"一覧の中の {typeof(T).Name} が空", $"A list contains an empty {typeof(T).Name}."));
+        where T : TolerantObject => item ?? throw new SaveFormatException(Localize($"リストに空の {typeof(T).Name} が含まれています", $"A list contains an empty {typeof(T).Name}."));
 }

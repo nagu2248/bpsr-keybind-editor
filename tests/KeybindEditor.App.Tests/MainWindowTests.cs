@@ -46,7 +46,7 @@ public sealed class MainWindowTests : IDisposable
 
         Select(window, "パーティボイス切替");
         Shoot(window, "row");
-        Click(window, "押して設定");
+        Click(window, "入力して設定");
         Shoot(window, "capture");
         HoldAndPress(LB, RB);
         Shoot(window, "set");
@@ -54,7 +54,7 @@ public sealed class MainWindowTests : IDisposable
 
         Click(window, "ゲームに適用");
         Shoot(window, "confirm");
-        Click(window, "適用する");
+        Click(window, "適用");
         Assert.Equal([new ProfileKey(InputDevice.Gamepad, RB, LB)], BindingSlots.Read(Saved().FindBindings(Play, TeamVoice)!, DeviceCategory.Gamepad)[0]);
         Shoot(window, "applied");
         Click(window, "閉じる");
@@ -63,7 +63,7 @@ public sealed class MainWindowTests : IDisposable
         var restore = Assert.IsType<RestoreDialog>(Model(window).Dialog);
         restore.Selected = Assert.Single(restore.Backups);
         Shoot(window, "restore");
-        Click(window, "復元する");
+        Click(window, "復元");
         Assert.Equal(original, File.ReadAllBytes(_file));
         window.Close();
     }
@@ -74,10 +74,10 @@ public sealed class MainWindowTests : IDisposable
         var before = File.ReadAllBytes(_file);
         var window = Open();
         Select(window, "パーティボイス切替");
-        Click(window, "押して設定");
+        Click(window, "入力して設定");
         HoldAndPress(LB, RB);
         Click(window, "ゲームに適用");
-        Click(window, "適用する");
+        Click(window, "適用");
         var applied = Saved().ToBytes();
         window.Close();
 
@@ -85,8 +85,8 @@ public sealed class MainWindowTests : IDisposable
         window = Open();
         Assert.NotNull(Model(window).ExternalChange);
         Shoot(window, "reapply");
-        Click(window, "プロファイルを適用し直す");
-        Click(window, "適用する");
+        Click(window, "プロファイルを再適用");
+        Click(window, "適用");
         Assert.Equal(applied, Saved().ToBytes());
         Assert.NotEqual(before, File.ReadAllBytes(_file));
         window.Close();
@@ -98,7 +98,7 @@ public sealed class MainWindowTests : IDisposable
         _running = true;
         var window = Open();
         Select(window, "ジャンプ");
-        Click(window, "外す");
+        Click(window, "解除");
         Assert.True(Model(window).ChangeCount > 0);
         Assert.False(Model(window).ApplyCommand.CanExecute(null));
         Shoot(window, "running");
@@ -110,7 +110,7 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
         Select(window, "ジャンプ");
-        Click(window, "外す");
+        Click(window, "解除");
         var count = Model(window).ChangeCount;
         window.Close();
         window = Open();
@@ -126,18 +126,18 @@ public sealed class MainWindowTests : IDisposable
         var window = Open();
         Model(window).IsGamepad = false;
         Select(window, "カメラのズームイン/アウト");
-        Click(window, "ホイールでも使えるようにする");
+        Click(window, "ホイールの割り当てを追加");
         Shoot(window, "wheel");
         Model(window).IsGamepad = true;
         Select(window, "カメラのズームイン/アウト");
-        Click(window, "外す");
-        Click(window, "スティックでも使えるようにする");
+        Click(window, "解除");
+        Click(window, "スティックの割り当てを追加");
         var stick = Assert.Single(Assert.Single(Assert.Single(Model(window).Editor!.Scenes).Slots).Keys);
         stick.Element = stick.Elements.Single(option => option.Element == rightStick);
         Settle();
         Shoot(window, "stick");
         Click(window, "ゲームに適用");
-        Click(window, "適用する");
+        Click(window, "適用");
 
         var saved = Saved().FindBindings(photo, zoom)!;
         var keyboard = BindingSlots.Read(saved, DeviceCategory.KeyboardMouse);
@@ -154,7 +154,7 @@ public sealed class MainWindowTests : IDisposable
         var model = Model(window);
         var original = model.SelectedProfile!;
         Select(window, "ジャンプ");
-        Click(window, "外す");
+        Click(window, "解除");
         var count = model.ChangeCount;
 
         var profiles = new ProfileStore(Path.Combine(_root, "profile"));
@@ -176,12 +176,12 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void キーボードのキーを修飾キーと一緒に押して割り当てる()
+    public void キーボードのキーを補助キーと一緒に押して割り当てる()
     {
         var window = Open();
         Model(window).IsGamepad = false;
         Select(window, "UI非表示");
-        Click(window, "押して設定");
+        Click(window, "入力して設定");
         window.KeyPress(Key.LeftCtrl, RawInputModifiers.None, PhysicalKey.ControlLeft, null);
         window.KeyPress(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
         window.KeyRelease(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
@@ -200,12 +200,12 @@ public sealed class MainWindowTests : IDisposable
         Shoot(window, "no-game");
 
         Model(window).Files = new FakeFiles("ゲームの無いフォルダー");
-        Click(window, "ゲームのフォルダーを選ぶ");
+        Click(window, "ゲームのフォルダーを選択");
         Assert.IsType<MessageDialog>(Model(window).Dialog);
         Click(window, "閉じる");
 
         Model(window).Files = new FakeFiles(_games.Folder);
-        Click(window, "ゲームのフォルダーを選ぶ");
+        Click(window, "ゲームのフォルダーを選択");
         Select(window, "ジャンプ");
         window.Close();
 
@@ -222,7 +222,7 @@ public sealed class MainWindowTests : IDisposable
         File.WriteAllBytes(_file, Fixture.LocalSaveWith(saved.ToBytes()));
         var window = Open();
         Select(window, "ジャンプ");
-        Click(window, "外す");
+        Click(window, "解除");
         Assert.True(Model(window).ChangeCount > 0);
         Assert.False(Model(window).ApplyCommand.CanExecute(null));
         Shoot(window, "before-migration");
@@ -243,7 +243,7 @@ public sealed class MainWindowTests : IDisposable
         Model(window).IsGamepad = true;
         Select(window, "ソーシャルモード");
         Shoot(window, "split");
-        Click(window, "詳細設定");
+        Click(window, "設定");
         Shoot(window, "settings");
         Click(window, "閉じる");
         Click(window, "プロファイルの管理");
@@ -256,7 +256,7 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
         Select(window, "ソーシャルモード");
-        Click(window, "詳細設定");
+        Click(window, "設定");
         window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.SelectedItem is LanguageItem).SelectedIndex = 1;
         Settle();
         AssertEnglish(window, "言語", "マイ設定");
@@ -299,7 +299,7 @@ public sealed class MainWindowTests : IDisposable
         Shoot(window, "en-capture");
         HoldAndPress(LB, RB);
         Select(window, "Jump");
-        Click(window, "Remove");
+        Click(window, "Unassign");
         Select(window, "Team Voice Chat Switch");
         AssertEnglish(window);
         Shoot(window, "en-main");

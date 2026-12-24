@@ -18,7 +18,7 @@ public static class ActionCategories
         (new("撮影", "Photo Mode"), [31, 56, 57, 58, 60, 63, 96, 97, 110]),
         (new("釣り", "Fishing"), [92, 88, 89, 90, 91, 93, 94, 95]),
         (new("演奏", "Performance"), [.. Enumerable.Range(124, 61)]),
-        (new("コントローラーでのマウス操作", "Mouse Control with a Controller"), [115, 116, 117, 118]),
+        (new("ゲームパッドでのマウス操作", "Mouse Control with a Controller"), [115, 116, 117, 118]),
     ];
 
     /// <summary>その設定にある操作を見出しごとに並べる。どの見出しにも無い操作（更新で足されたもの）は最後の「その他」に入る。</summary>

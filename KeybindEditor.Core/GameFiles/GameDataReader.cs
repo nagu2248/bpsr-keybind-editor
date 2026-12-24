@@ -75,7 +75,7 @@ internal static class GameDataReader
             or OverflowException or FormatException or SaveFormatException)
         {
             throw new GameDataException(Localize(
-                $"ゲームのファイルの形式が、このアプリの知っているものと違う: {error.Message}",
+                $"ゲームファイルがこのアプリの対応していない形式です: {error.Message}",
                 $"The game files have a format this app does not know: {error.Message}"));
         }
     }

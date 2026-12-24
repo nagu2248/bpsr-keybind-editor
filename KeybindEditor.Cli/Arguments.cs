@@ -25,9 +25,9 @@ internal sealed class Arguments
             if (!args[i].StartsWith("--", StringComparison.Ordinal)) parsed._positional.Add(args[i]);
             else if (Flags.Contains(args[i])) parsed._options[args[i]] = "";
             else if (Options.Contains(args[i]) && i + 1 < args.Length) parsed._options[args[i]] = args[++i];
-            else throw new UsageException($"引数 {args[i]} を読めない");
+            else throw new UsageException($"不明な引数です: {args[i]}");
         }
-        if (parsed._positional.Count > 2) throw new UsageException($"余分な引数 {parsed._positional[2]}");
+        if (parsed._positional.Count > 2) throw new UsageException($"余分な引数です: {parsed._positional[2]}");
         return parsed;
     }
 }

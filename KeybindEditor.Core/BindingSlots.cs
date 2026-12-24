@@ -1,6 +1,6 @@
 namespace KeybindEditor.Core;
 
-/// <summary>1 つの操作の枠を、装置ごとに読み書きする。</summary>
+/// <summary>1 つの操作の枠を、デバイスごとに読み書きする。</summary>
 public static class BindingSlots
 {
     public static IReadOnlyList<IReadOnlyList<ProfileKey>> Read(ActionBindings action, DeviceCategory category) =>
@@ -10,7 +10,7 @@ public static class BindingSlots
         left.Count == right.Count && left.Zip(right).All(pair => pair.First.SequenceEqual(pair.Second));
 
     /// <summary>
-    /// 装置の枠を置き換える。<see cref="ActionBindings.PlaceholderFlag"/> は変えない — ゲームはその場面で使わせない操作に、割り当てを持たせたまま旗を立てている。
+    /// デバイスの枠を置き換える。<see cref="ActionBindings.PlaceholderFlag"/> は変えない — ゲームはその場面で使わせない操作に、割り当てを持たせたままフラグを立てている。
     /// ゲームは枠を番号で指すので、ある枠は番号を変えずに中身だけを替え、足りない分は末尾に足す。
     /// </summary>
     public static void Write(ActionBindings action, DeviceCategory category, IReadOnlyList<IReadOnlyList<ProfileKey>> slots)

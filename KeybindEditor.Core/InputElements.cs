@@ -103,7 +103,7 @@ public static class InputElements
         _ => Localize($"不明（{elementId}）", $"Unknown ({elementId})"),
     };
 
-    private static LocalizedText DPad(string arrow) => new($"十字{arrow}", $"D-Pad {arrow}");
+    private static LocalizedText DPad(string arrow) => new($"十字キー{arrow}", $"D-Pad {arrow}");
     private static LocalizedText Spare(int number) => new($"予備{number}", $"Spare {number}");
 
     /// <summary>「LB + X」の形。割り当て無しは「—」。</summary>
@@ -112,7 +112,7 @@ public static class InputElements
         if (binding.ElementId < 0) return "—";
         var name = Name(binding.Device, binding.ElementId, playStation);
         if (binding.ModifierElementId <= 0) return name;
-        // マウスのボタンの修飾キーはキーボードのキー
+        // マウスのボタンの補助キーはキーボードのキー
         var modifierDevice = binding.Device == InputDevice.Mouse ? InputDevice.Keyboard : binding.Device;
         return $"{Name(modifierDevice, binding.ModifierElementId, playStation)} + {name}";
     }

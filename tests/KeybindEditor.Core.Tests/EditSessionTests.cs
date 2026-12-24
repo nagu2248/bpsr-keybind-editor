@@ -23,7 +23,7 @@ public sealed class EditSessionTests
     }
 
     [Fact]
-    public void 新しい修飾キーを使うと有効になり_押すと発動する()
+    public void 新しい補助キーを使うと有効になり_押すと発動する()
     {
         const int l3 = 19;
         _session.SetSlots([Play], AutoRun, DeviceCategory.Gamepad, [[new ProfileKey(InputDevice.Gamepad, 16, Modifier: l3)]]);
@@ -42,7 +42,7 @@ public sealed class EditSessionTests
     }
 
     [Fact]
-    public void 押して設定は先に押したボタンを修飾キーにする()
+    public void 押して設定は先に押したボタンを補助キーにする()
     {
         var capture = new ChordCapture();
         capture.Press(InputDevice.Gamepad, 17);

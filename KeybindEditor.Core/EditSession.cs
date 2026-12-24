@@ -43,7 +43,7 @@ public sealed class EditSession
             .Select(entry => entry.ActionId)
             .Distinct()];
 
-    /// <summary>その場面の割り当てで使っている修飾キー。</summary>
+    /// <summary>その場面の割り当てで使っている補助キー。</summary>
     public IReadOnlyList<int> UsedModifiers(int schemeId, DeviceCategory device) =>
         [.. InputRules.ActiveBindings(Current, [schemeId])
             .Where(entry => DeviceCategories.Of(entry.Binding.Device) == device && entry.Binding.ModifierElementId > 0)
@@ -78,7 +78,7 @@ public sealed class EditSession
     public IReadOnlyList<int> SchemesOf(int actionId) =>
         [.. (Current.ControlSchemes ?? []).Where(scheme => Current.FindBindings(scheme.Id, actionId) is not null).Select(scheme => scheme.Id)];
 
-    /// <summary>その装置での操作が有効な場面。どの場面でも無効なら、操作があるすべての場面。</summary>
+    /// <summary>そのデバイスでの操作が有効な場面。どの場面でも無効なら、操作があるすべての場面。</summary>
     public IReadOnlyList<int> ActiveSchemesOf(int actionId, DeviceCategory device)
     {
         var all = SchemesOf(actionId);
@@ -141,7 +141,7 @@ public sealed class EditSession
         Current = _defaults is null ? edited : ProfileApplier.Apply(Saved, _defaults, Profile.Capture("", _defaults, edited));
     }
 
-    /// <summary>使った修飾キーを有効にする。有効にするだけでは、ほかの割り当ての動きは変わらない。</summary>
+    /// <summary>使った補助キーを有効にする。有効にするだけでは、ほかの割り当ての動きは変わらない。</summary>
     private static void EnableModifiers(InputConfiguration configuration, int schemeId, DeviceCategory device, IEnumerable<int> used)
     {
         var modifiers = configuration.SchemeGroups?.Find(group => group.SchemeIds?.Contains(schemeId) == true)?.ModifierConfiguration;

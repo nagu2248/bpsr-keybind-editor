@@ -37,7 +37,7 @@ public static class InputRules
             .Where(entry => entry.Binding.Device == chord.Device && entry.Binding.ElementId == chord.ElementId)
             .ToList();
 
-        // 修飾なしの割り当ては、同じボタンに、押している修飾キーの割り当てが同じ場面の組の中にあるときだけ抑止される
+        // 修飾なしの割り当ては、同じボタンに、押している補助キーの割り当てが同じ場面の組の中にあるときだけ抑止される
         var suppressedGroups = bindings
             .Where(entry => entry.Binding.ModifierElementId > 0 && entry.Binding.ModifierElementId == chord.Modifier && entry.ModifierEnabled)
             .Select(entry => entry.SchemeGroupId)
@@ -87,6 +87,6 @@ public enum BindingProblem
     /// <summary>押す操作にスティックやホイールを割り当てた。</summary>
     AxisOnButtonAction,
 
-    /// <summary>操作がその装置からの入力を受け付けない（通常攻撃はマウスとゲームパッドだけ）。</summary>
+    /// <summary>操作がそのデバイスからの入力を受け付けない（通常攻撃はマウスとゲームパッドだけ）。</summary>
     DeviceNotAccepted,
 }

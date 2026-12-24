@@ -4,7 +4,7 @@ using static KeybindEditor.Core.Localization;
 
 namespace KeybindEditor.App.ViewModels;
 
-/// <summary>1 つの場面の、ボタンと修飾キーの組み合わせごとの操作の表。</summary>
+/// <summary>1 つの場面の、ボタンと補助キーの組み合わせごとの操作の表。</summary>
 public sealed class ButtonTable
 {
     public ButtonTable(EditSession session, int schemeId, DeviceCategory device, bool playStation, Action<int> select)
@@ -13,10 +13,10 @@ public sealed class ButtonTable
         var modifierDevice = device == DeviceCategory.Gamepad ? InputDevice.Gamepad : InputDevice.Keyboard;
         Columns =
         [
-            Localize("単独", "Alone"),
+            Localize("補助キーなし", "No modifier"),
             .. modifiers
                 .Select(modifier => InputElements.Name(modifierDevice, modifier, playStation))
-                .Select(name => Localize($"{name} を押しながら", $"Holding {name}")),
+                .Select(name => $"{name} +"),
         ];
         InputDevice[] devices = device == DeviceCategory.Gamepad ? [InputDevice.Gamepad] : [InputDevice.Mouse, InputDevice.Keyboard];
         Rows = [.. devices.SelectMany(source => InputElements.Buttons(source).Select(element => new ButtonRow(
@@ -35,7 +35,7 @@ public sealed class ButtonTable
 
 public sealed record ButtonRow(string Button, IReadOnlyList<ButtonCell> Cells);
 
-/// <param name="Actions">割り当てた操作。自分自身を修飾キーにする、ありえない組み合わせは null。</param>
+/// <param name="Actions">割り当てた操作。自分自身を補助キーにする、ありえない組み合わせは null。</param>
 public sealed record ButtonCell(IReadOnlyList<ActionLink>? Actions)
 {
     public bool IsFree => Actions is { Count: 0 };

@@ -41,7 +41,7 @@ internal sealed class GameContainer
     }
 
     public byte[] Read(uint key) => TryRead(key)
-        ?? throw new GameDataException(Localize($"ゲームのデータに項目 {key} が無い", $"The game data has no entry {key}."));
+        ?? throw new GameDataException(Localize($"ゲームデータに項目 {key} がありません", $"The game data has no entry {key}."));
 
     private string? PatchFile(uint key)
     {

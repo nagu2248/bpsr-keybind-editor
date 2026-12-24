@@ -46,7 +46,7 @@ internal sealed class TolerantReader(ReadOnlyMemory<byte> source)
     {
         0 => false,
         1 => true,
-        var other => throw new SaveFormatException(Localize($"真偽値が {other} になっている（位置 {_position - 1}）", $"Invalid boolean value {other} (position {_position - 1}).")),
+        var other => throw new SaveFormatException(Localize($"真偽値 {other} が不正です（位置 {_position - 1}）", $"Invalid boolean value {other} (position {_position - 1}).")),
     };
 
     public int ReadInt32() => BinaryPrimitives.ReadInt32LittleEndian(Take(4));
@@ -68,7 +68,7 @@ internal sealed class TolerantReader(ReadOnlyMemory<byte> source)
     {
         var count = ReadInt32();
         if (count == -1) return null;
-        if (count < 0 || count > source.Length - _position) throw new SaveFormatException(Localize($"件数が {count} になっている（位置 {_position - 4}）", $"Invalid item count {count} (position {_position - 4})."));
+        if (count < 0 || count > source.Length - _position) throw new SaveFormatException(Localize($"件数 {count} が不正です（位置 {_position - 4}）", $"Invalid item count {count} (position {_position - 4})."));
         var items = new List<T>(count);
         for (var i = 0; i < count; i++) items.Add(readItem());
         return items;
@@ -89,7 +89,7 @@ internal sealed class TolerantReader(ReadOnlyMemory<byte> source)
             var end = _position + lengths[i];
             if (i < fields.Length) fields[i](result);
             else result.UnknownFields.Add(Take(lengths[i]).ToArray());
-            if (_position != end) throw new SaveFormatException(Localize($"{typeof(T).Name} の {i + 1} 番目の欄の長さが合わない（位置 {_position}）", $"Field {i + 1} of {typeof(T).Name} has a mismatched length (position {_position})."));
+            if (_position != end) throw new SaveFormatException(Localize($"{typeof(T).Name} の {i + 1} 番目のフィールドの長さが一致しません（位置 {_position}）", $"Field {i + 1} of {typeof(T).Name} has a mismatched length (position {_position})."));
         }
         return result;
     }
@@ -107,14 +107,14 @@ internal sealed class TolerantReader(ReadOnlyMemory<byte> source)
                 -124 => BinaryPrimitives.ReadInt16LittleEndian(Take(2)),
                 -125 => checked((int)BinaryPrimitives.ReadUInt32LittleEndian(Take(4))),
                 -126 => BinaryPrimitives.ReadInt32LittleEndian(Take(4)),
-                _ => throw new SaveFormatException(Localize($"欄の長さの形 {head} を知らない（位置 {_position - 1}）", $"Unknown field length format {head} (position {_position - 1}).")),
+                _ => throw new SaveFormatException(Localize($"フィールド長の形式 {head} には対応していません（位置 {_position - 1}）", $"Unknown field length format {head} (position {_position - 1}).")),
             };
-        return value >= 0 ? value : throw new SaveFormatException(Localize($"欄の長さが {value} になっている（位置 {_position}）", $"Invalid field length {value} (position {_position})."));
+        return value >= 0 ? value : throw new SaveFormatException(Localize($"フィールド長 {value} が不正です（位置 {_position}）", $"Invalid field length {value} (position {_position})."));
     }
 
     private ReadOnlySpan<byte> Take(int length)
     {
-        if (length < 0 || length > source.Length - _position) throw new SaveFormatException(Localize($"途中で終わっている（位置 {_position}）", $"Unexpected end of data (position {_position})."));
+        if (length < 0 || length > source.Length - _position) throw new SaveFormatException(Localize($"データが途中で終わっています（位置 {_position}）", $"Unexpected end of data (position {_position})."));
         var span = source.Span.Slice(_position, length);
         _position += length;
         return span;

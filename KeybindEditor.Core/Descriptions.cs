@@ -9,10 +9,10 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
 {
     public string Action(int actionId, int schemeId) => catalog.ActionLabel(actionId, schemeId);
 
-    /// <summary>場面の名前。ゲームは場面に名前を付けていないので、使われる画面で呼ぶ。</summary>
+    /// <summary>場面の名前。1・3・4・5 はゲーム内のキー設定画面の「個別キー」の見出し。ほかはゲームに名前が無いので、使われる画面で呼ぶ。</summary>
     public static string Scene(int schemeId) => schemeId switch
     {
-        1 => Localize("通常", "Normal"),
+        1 => Localize("基本", "Basic"),
         2 => Localize("メニュー画面", "Menus"),
         3 => Localize("撮影", "Photo Mode"),
         4 => Localize("クイックホイール", "Quick Wheel"),
@@ -20,26 +20,28 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
         6 => Localize("共通", "Common"),
         7 => Localize("演奏", "Performance"),
         8 => Localize("タワーディフェンス", "Tower Defense"),
-        _ => Localize($"場面 {schemeId}", $"Context {schemeId}"),
+        _ => Localize($"システム {schemeId}", $"Context {schemeId}"),
     };
 
     public static string None => Localize("なし", "None");
 
+    public static string Unassigned => Localize("未割り当て", "Unassigned");
+
     public static string Device(DeviceCategory device) => device == DeviceCategory.Gamepad
-        ? Localize("ゲームパッド", "Gamepad")
+        ? Localize("ゲームパッド", "Controller")
         : Localize("キーボード・マウス", "Keyboard & Mouse");
 
     public string Chord(Chord chord) =>
         InputElements.Describe(new Binding { DeviceType = (int)chord.Device, ElementId = chord.ElementId, ModifierElementId = chord.Modifier }, playStation);
 
-    /// <summary>「Space / LB + X」の形。割り当てが無ければ <see cref="None"/>。</summary>
+    /// <summary>「Space / LB + X」の形。割り当てが無ければ <see cref="Unassigned"/>。</summary>
     public string Slots(IReadOnlyList<IReadOnlyList<ProfileKey>> slots)
     {
         var assigned = slots
             .Select(slot => string.Join(" ", slot.Where(key => key.Element >= 0).Select(key => InputElements.Describe(key.ToBinding(), playStation))))
             .Where(text => text.Length > 0)
             .ToList();
-        return assigned.Count > 0 ? string.Join(" / ", assigned) : None;
+        return assigned.Count > 0 ? string.Join(" / ", assigned) : Unassigned;
     }
 
     /// <summary>
@@ -61,9 +63,9 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
         {
             var device = entry.Device == DeviceCategory.Gamepad ? InputDevice.Gamepad : InputDevice.Keyboard;
             var keys = entry.Enabled.Select(element => Chord(new Chord(device, element)));
-            lines.Add($"{WithNote(Localize("修飾キー", "Modifiers"), Device(entry.Device))}: {string.Join(Localize("・", ", "), keys)}");
+            lines.Add($"{WithNote(Localize("補助キー", "Modifiers"), Device(entry.Device))}: {string.Join(Localize("・", ", "), keys)}");
         }
-        lines.AddRange(changes.UnlinkedGroups.Select(id => $"{Localize("連動を外す", "Unlink")}: {Link(before.ActionGroups!.Find(group => group.Id == id)!)}"));
+        lines.AddRange(changes.UnlinkedGroups.Select(id => $"{Localize("連動を解除", "Unlink")}: {Link(before.ActionGroups!.Find(group => group.Id == id)!)}"));
         return lines;
 
         string SlotsBefore(ProfileBinding entry) =>
@@ -78,13 +80,13 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
             $"{Chord(shared.Chord)} を押すと{Join(shared.ActionIds, shared.SchemeId)}が同時に発動します",
             $"{Chord(shared.Chord)} triggers {Join(shared.ActionIds, shared.SchemeId)} at the same time."),
         ModifierAlsoActs modifier => Localize(
-            $"{Chord(modifier.Chord)} との組み合わせを使うたびに「{Action(modifier.ActionId, modifier.SchemeId)}」も発動します",
+            $"{Chord(modifier.Chord)} と組み合わせた操作のたびに「{Action(modifier.ActionId, modifier.SchemeId)}」も発動します",
             $"Every combination with {Chord(modifier.Chord)} also triggers “{Action(modifier.ActionId, modifier.SchemeId)}”."),
         DeadBinding dead => Localize(
-            $"「{Action(dead.ActionId, dead.SchemeId)}」の {Chord(dead.Chord)} は動きません。{Reason(dead.Problem)}",
+            $"「{Action(dead.ActionId, dead.SchemeId)}」の {Chord(dead.Chord)} は使用できません。{Reason(dead.Problem)}",
             $"{Chord(dead.Chord)} does not work for “{Action(dead.ActionId, dead.SchemeId)}”. {Reason(dead.Problem)}"),
         NoWayOut exit => Localize(
-            $"「{Action(exit.ActionId, exit.SchemeId)}」を押せるボタンがありません",
+            $"「{Action(exit.ActionId, exit.SchemeId)}」に割り当てられたボタンがありません",
             $"No button is assigned to “{Action(exit.ActionId, exit.SchemeId)}”."),
         _ => throw new ArgumentOutOfRangeException(nameof(finding)),
     };
@@ -97,9 +99,9 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
 
     private static string Reason(BindingProblem problem) => problem switch
     {
-        BindingProblem.UnreadableElement => Localize("ゲームがこのキーを読み取りません", "The game does not read this key."),
-        BindingProblem.AxisOnButtonAction => Localize("スティックやホイールは、押す操作には使えません", "Sticks and wheels cannot be used for button actions."),
-        BindingProblem.DeviceNotAccepted => Localize("この操作は、この装置からの入力を受け付けません", "This action does not accept input from this device."),
+        BindingProblem.UnreadableElement => Localize("ゲームが対応していないキーです", "The game does not support this key."),
+        BindingProblem.AxisOnButtonAction => Localize("この操作にはスティックやホイールを割り当てられません", "Sticks and wheels cannot be assigned to this action."),
+        BindingProblem.DeviceNotAccepted => Localize("この操作は、このデバイスからの入力に対応していません", "This action does not accept input from this device."),
         _ => throw new ArgumentOutOfRangeException(nameof(problem)),
     };
 }

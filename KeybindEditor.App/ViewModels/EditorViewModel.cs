@@ -20,7 +20,7 @@ public sealed partial class EditorViewModel : ObservableObject
         Title = session.Catalog.ActionLabel(actionId, session.SchemesOf(actionId)[0]);
         CanSplit = schemes.Count > 1;
         IsSplit = CanSplit && (isSplit || !session.IsSameInActiveSchemes(actionId, device));
-        Note = session.Catalog.IsEditable(actionId, device) ? null : Localize("ゲーム内の設定画面では変更できませんが、ここで割り当てれば使えます。", "This action cannot be changed in the in-game settings, but a binding set here works.");
+        Note = session.Catalog.IsEditable(actionId, device) ? null : Localize("ゲーム内の設定画面では変更できない操作ですが、ここで割り当てると使用できます。", "This action cannot be changed in the in-game settings, but a binding set here works.");
         Scenes = IsSplit
             ? [.. schemes.Select(scheme => new SceneEditor(this, Descriptions.Scene(scheme), [scheme], scheme))]
             : [new SceneEditor(this, null, session.SchemesOf(actionId), schemes[0])];
@@ -95,9 +95,9 @@ public sealed partial class SceneEditor : ObservableObject
         {
             InputType.Button => null,
             _ when editor.Device == DeviceCategory.KeyboardMouse && slots.Any(slot => slot.Any(key => InputElements.IsAxis(key.Device, key.Element))) => null,
-            _ when editor.Device == DeviceCategory.Gamepad => Localize("スティックでも使えるようにする", "Add a stick"),
-            InputType.AxisVector2 => Localize("ホイールでも使えるようにする", "Add the mouse wheel"),
-            _ => Localize("マウスの動きでも使えるようにする", "Add mouse movement"),
+            _ when editor.Device == DeviceCategory.Gamepad => Localize("スティックの割り当てを追加", "Add a stick binding"),
+            InputType.AxisVector2 => Localize("ホイールの割り当てを追加", "Add a mouse wheel binding"),
+            _ => Localize("マウス移動の割り当てを追加", "Add a mouse movement binding"),
         };
     }
 
@@ -191,7 +191,7 @@ public sealed partial class SlotEditor
         {
             var isDecided = value.Element >= 0 || _keys[position].Element >= 0;
             _keys[position] = value;
-            // 修飾キーだけを先に選んだ間は、ボタンが決まるまで設定に入れない
+            // 補助キーだけを先に選んだ間は、ボタンが決まるまで設定に入れない
             if (isDecided) _scene.Replace(_index, [.. _keys]);
         }
     }
@@ -200,7 +200,7 @@ public sealed partial class SlotEditor
     private void Remove() => _scene.Remove(_index);
 }
 
-/// <param name="Element">0 は修飾キー無し、−1 は割り当て無し。</param>
+/// <param name="Element">0 は補助キー無し、−1 は割り当て無し。</param>
 public sealed record KeyOption(InputDevice Device, int Element, string Name);
 
 public sealed partial class KeyEditor
@@ -221,7 +221,7 @@ public sealed partial class KeyEditor
 
         Modifiers = [new KeyOption(modifierDevice, 0, Descriptions.None), .. InputElements.Buttons(modifierDevice).Select(element => Option(modifierDevice, element))];
         Elements = WithCurrent(
-            [new KeyOption(devices[0], Binding.Unassigned, Localize("未設定", "Not set")), .. devices.SelectMany(device => (IsButton ? InputElements.Buttons(device) : InputElements.Axes(device)).Select(element => Option(device, element)))],
+            [new KeyOption(devices[0], Binding.Unassigned, Descriptions.Unassigned), .. devices.SelectMany(device => (IsButton ? InputElements.Buttons(device) : InputElements.Axes(device)).Select(element => Option(device, element)))],
             key);
         DirectionLabel = (key.Axis, key.Direction) switch
         {
@@ -234,6 +234,10 @@ public sealed partial class KeyEditor
     }
 
     public bool IsButton { get; }
+    public string InputLabel =>
+        !IsButton ? Localize("入力", "Input")
+        : _slot.Editor.Device == DeviceCategory.Gamepad ? Localize("ボタン", "Button")
+        : Localize("キー", "Key");
     public string? DirectionLabel { get; }
     public IReadOnlyList<KeyOption> Modifiers { get; }
     public IReadOnlyList<KeyOption> Elements { get; }
@@ -314,7 +318,7 @@ public sealed record Outcome(IReadOnlyList<Token> Tokens, IReadOnlyList<string> 
         }
 
         static string RemovalLabel(string action, string chord) =>
-            Localize($"「{action}」から {chord} を外す", $"Remove {chord} from “{action}”");
+            Localize($"「{action}」の {chord} の割り当てを解除", $"Unassign {chord} from “{action}”");
 
         string Label(int actionId, IReadOnlyList<int> schemeIds, int total)
         {

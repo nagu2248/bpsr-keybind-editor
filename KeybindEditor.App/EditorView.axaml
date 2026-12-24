@@ -17,15 +17,15 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:SlotEditor">
                     <DockPanel Margin="0,0,0,8">
-                      <Button DockPanel.Dock="Right" Classes="link" Content="{app:Text '外す', 'Remove'}" Command="{Binding RemoveCommand}" IsVisible="{Binding IsAssigned}" VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                      <Button DockPanel.Dock="Right" Classes="link" Content="{app:Text '解除', 'Unassign'}" Command="{Binding RemoveCommand}" IsVisible="{Binding IsAssigned}" VerticalAlignment="Bottom" Margin="4,0,0,3" />
                       <ItemsControl ItemsSource="{Binding Keys}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:KeyEditor">
                             <Grid ColumnDefinitions="Auto,2*,Auto,3*,Auto" ColumnSpacing="6" Margin="0,2">
                               <TextBlock Text="{Binding DirectionLabel}" Width="18" IsVisible="{Binding DirectionLabel, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                               <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Classes="note" Text="{app:Text '押しながら', 'Hold'}" />
-                                <ComboBox ItemsSource="{Binding Modifiers}" SelectedItem="{Binding Modifier}" HorizontalAlignment="Stretch" AutomationProperties.Name="{app:Text '押しながら', 'Hold'}">
+                                <TextBlock Classes="note" Text="{app:Text '補助キー', 'Modifier'}" />
+                                <ComboBox ItemsSource="{Binding Modifiers}" SelectedItem="{Binding Modifier}" HorizontalAlignment="Stretch" AutomationProperties.Name="{app:Text '補助キー', 'Modifier'}">
                                   <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:KeyOption">
                                       <TextBlock Text="{Binding Name}" />
@@ -35,8 +35,8 @@
                               </StackPanel>
                               <TextBlock Grid.Column="2" Classes="muted" Text="+" VerticalAlignment="Bottom" Margin="0,0,0,7" />
                               <StackPanel Grid.Column="3" Spacing="2">
-                                <TextBlock Classes="note" Text="{app:Text 'ボタン', 'Button'}" />
-                                <ComboBox ItemsSource="{Binding Elements}" SelectedItem="{Binding Element}" HorizontalAlignment="Stretch" AutomationProperties.Name="{app:Text 'ボタン', 'Button'}">
+                                <TextBlock Classes="note" Text="{Binding InputLabel}" />
+                                <ComboBox ItemsSource="{Binding Elements}" SelectedItem="{Binding Element}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding InputLabel}">
                                   <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:KeyOption">
                                       <TextBlock Text="{Binding Name}" />
@@ -44,7 +44,7 @@
                                   </ComboBox.ItemTemplate>
                                 </ComboBox>
                               </StackPanel>
-                              <Button Grid.Column="4" Content="{app:Text '押して設定', 'Record'}" Command="{Binding ListenCommand}" IsVisible="{Binding IsButton}" VerticalAlignment="Bottom" />
+                              <Button Grid.Column="4" Content="{app:Text '入力して設定', 'Record'}" Command="{Binding ListenCommand}" IsVisible="{Binding IsButton}" VerticalAlignment="Bottom" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -53,23 +53,23 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button Classes="link" Content="{app:Text '別のボタンでも使えるようにする', 'Add another button'}" Command="{Binding AddSlotCommand}" HorizontalAlignment="Left" />
+              <Button Classes="link" Content="{app:Text '割り当てを追加', 'Add a binding'}" Command="{Binding AddSlotCommand}" HorizontalAlignment="Left" />
               <Button Classes="link" Content="{Binding AddAxisLabel}" Command="{Binding AddAxisSlotCommand}" IsVisible="{Binding AddAxisLabel, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Button Classes="link" Content="{app:Text 'ゲームの既定に戻す', 'Reset to game default'}" Command="{Binding ResetCommand}" />
+      <Button Classes="link" Content="{app:Text 'デフォルトに戻す', 'Reset to default'}" Command="{Binding ResetCommand}" />
     </StackPanel>
 
     <StackPanel Spacing="4" IsVisible="{Binding CanSplit}">
-      <TextBlock Classes="heading" Text="{app:Text '使う場面', 'Contexts'}" />
-      <RadioButton GroupName="Split" Content="{app:Text 'すべての場面で同じ', 'Same in all contexts'}" IsChecked="{Binding !IsSplit, Mode=OneWay}" Command="{Binding SetSplitCommand}">
+      <TextBlock Classes="heading" Text="{app:Text 'システムごとの設定', 'Contexts'}" />
+      <RadioButton GroupName="Split" Content="{app:Text 'すべてのシステムで共通', 'Same in all contexts'}" IsChecked="{Binding !IsSplit, Mode=OneWay}" Command="{Binding SetSplitCommand}">
         <RadioButton.CommandParameter>
           <x:Boolean>False</x:Boolean>
         </RadioButton.CommandParameter>
       </RadioButton>
-      <RadioButton GroupName="Split" Content="{app:Text '場面ごとに変える', 'Different for each context'}" IsChecked="{Binding IsSplit, Mode=OneWay}" Command="{Binding SetSplitCommand}">
+      <RadioButton GroupName="Split" Content="{app:Text 'システムごとに個別', 'Different for each context'}" IsChecked="{Binding IsSplit, Mode=OneWay}" Command="{Binding SetSplitCommand}">
         <RadioButton.CommandParameter>
           <x:Boolean>True</x:Boolean>
         </RadioButton.CommandParameter>

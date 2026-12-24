@@ -24,7 +24,7 @@ public sealed class InputRulesTests
     }
 
     [Fact]
-    public void 候補に無いキーも修飾キーにでき_同じキーの単独の操作は抑止される()
+    public void 候補に無いキーも補助キーにでき_同じキーの単独の操作は抑止される()
     {
         EnableModifiers(LeftCtrl, '8');
         Add(EnableMap, '7', '8');
@@ -36,7 +36,7 @@ public sealed class InputRulesTests
     }
 
     [Fact]
-    public void 有効にしていない修飾キーの組み合わせは発動しない()
+    public void 有効にしていない補助キーの組み合わせは発動しない()
     {
         Add(EnableMap, '7', '8');
         Add(Dash, '7');
@@ -44,7 +44,7 @@ public sealed class InputRulesTests
     }
 
     [Fact]
-    public void 組み合わせの無いボタンは修飾キーを押していても発動する() => Assert.Equal([Jump], Press(' ', LeftCtrl));
+    public void 組み合わせの無いボタンは補助キーを押していても発動する() => Assert.Equal([Jump], Press(' ', LeftCtrl));
 
     [Fact]
     public void 通常攻撃はキーボードのキーで発動しない()
@@ -65,7 +65,7 @@ public sealed class InputRulesTests
     }
 
     [Fact]
-    public void 装置の旗が立った操作は飛ばされる()
+    public void デバイスのフラグが立った操作は飛ばされる()
     {
         Add(Jump, '-');
         _configuration.FindBindings(Play, Jump)!.PlaceholderFlag = (int)DeviceCategory.KeyboardMouse;

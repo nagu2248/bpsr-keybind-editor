@@ -20,7 +20,7 @@ public sealed class AccountItem(SaveLocation location) : ObservableObject
     private readonly DateTime _savedAt = File.GetLastWriteTime(location.Path);
 
     public SaveLocation Location { get; } = location;
-    public string Label => WithNote($"{Location.Client.Replace("Star", "")} / {Location.Account}", $"{Localize("最終保存", "last saved")} {_savedAt:MM/dd HH:mm}");
+    public string Label => WithNote($"{Location.Client.Replace("Star", "")} / {Location.Account}", $"{Localize("最終更新", "last saved")} {_savedAt:MM/dd HH:mm}");
     public string Key => $"{Location.Client}/{Location.Environment}/{Location.Account}";
 
     internal void OnLanguageChanged() => OnPropertyChanged(nameof(Label));
@@ -62,12 +62,12 @@ public sealed partial class MainViewModel : ObservableObject
     public string? EmptyMessage =>
         HasAccount ? null
         : Accounts.Count == 0 ? Localize(
-            "キー設定の保存が見つかりません。ゲームの設定画面でキー設定を 1 か所変えて保存してから、このアプリを開き直してください。",
-            "No saved key settings were found. Change one key in the in-game settings, save it, and then reopen this app.")
+            "キー設定のセーブデータが見つかりません。ゲーム内の設定画面でキー設定を 1 か所変更して保存し、ゲームを終了してから、このアプリを再起動してください。",
+            "No saved key settings were found. Change one key in the in-game settings, save it, close the game, and then restart this app.")
         : NeedsGame ? Localize(
-            "既定のキー設定と操作の名前を、ゲームのファイルから読めません。ゲームを一度起動して終了してからこのアプリを開き直すか、ゲームのフォルダーを選んでください。",
-            "The default key settings and action names could not be read from the game files. Start the game once, close it, and reopen this app, or choose the game folder.")
-        : Localize("このアカウントのキー設定を読めません。", "The key settings of this account could not be read.");
+            "デフォルトのキー設定と操作名をゲームファイルから読み込めません。ゲームを一度起動して終了してからこのアプリを再起動するか、ゲームのフォルダーを選択してください。",
+            "The default key settings and action names could not be read from the game files. Start the game once, close it, and restart this app, or choose the game folder.")
+        : Localize("このアカウントのキー設定を読み込めません。", "The key settings of this account could not be read.");
 
     /// <summary>保存は読めたが、ゲームのファイルを読めていないか。</summary>
     public bool NeedsGame => _loaded is not null && _session is null;
@@ -122,7 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
     private partial ExternalDifference? Difference { get; set; }
 
     public string? ExternalChange => Difference is not { } difference ? null : Localize(
-        $"ゲームのキー設定がプロファイル「{difference.Profile}」と {difference.Count} 件違います（ゲームの更新か、ゲーム内の設定画面での変更）。",
+        $"ゲームのキー設定がプロファイル「{difference.Profile}」と {difference.Count} 件異なります。ゲームのアップデート、またはゲーム内の設定画面で変更された可能性があります。",
         $"The game's key settings differ from the profile “{difference.Profile}” in {Count(difference.Count, "place")} (changed by a game update or in the in-game settings).");
 
     [ObservableProperty]
@@ -136,17 +136,17 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string? Notice =>
         _loaded is { IsWritable: false } ? Localize(
-            "保存の形式がこのアプリの知っているものと違うため、表示だけできます。",
-            "The save file has a format this app does not know, so you can only view it.")
-        : IsGameRunning ? Localize("ゲームが起動中です。終了すると適用できます。", "The game is running. Close it to apply changes.")
+            "セーブデータがこのアプリの対応していない形式のため、閲覧のみ可能です。",
+            "This app does not support the format of the save file, so you can only view it.")
+        : IsGameRunning ? Localize("ゲームの起動中は適用できません。ゲームを終了してください。", "The game is running. Close it to apply changes.")
         : _session is { IsBeforeMigration: true } ? Localize(
-            "更新の後にゲームをまだ起動していません。ゲームを一度起動して終了してから適用してください。",
+            "アップデート後にゲームがまだ起動されていません。ゲームを一度起動して終了してから適用してください。",
             "The game has not been started since its update. Start it once and close it before applying.")
         : _session is { IsKnownVersion: false } ? Localize(
-            "キー設定の版がインストールされているゲームと違います。プロファイルに無い項目は今のまま残ります。",
+            "キー設定のバージョンが、インストールされているゲームと異なります。プロファイルに含まれない項目は変更されません。",
             "The key settings version differs from the installed game. Settings not in the profile stay as they are.")
         : _session is { Catalog.HasSettings: false } ? Localize(
-            "操作の名前をゲームのファイルから読めないため、ゲームの内部の名前で表示しています。",
+            "操作名をゲームファイルから読み込めないため、内部名で表示しています。",
             "Action names could not be read from the game files, so internal names are shown.")
         : null;
 
@@ -299,7 +299,7 @@ public sealed partial class MainViewModel : ObservableObject
         Try(() =>
         {
             if (_games.Read(client, folder) is null) throw new GameDataException(Localize(
-                $"このフォルダーにゲーム（{client}）が見つかりません。", $"The game ({client}) was not found in this folder."));
+                $"このフォルダーにはゲーム（{client}）が見つかりません。", $"The game ({client}) was not found in this folder."));
             SaveState(_state with { GameFolders = new Dictionary<string, string>(_state.GameFolders) { [client] = folder } });
             Open(account);
         });
@@ -359,7 +359,7 @@ public sealed partial class MainViewModel : ObservableObject
             _saves.Write(_loaded!, _session!.Current);
             Reopen();
             Dialog = new MessageDialog(this, Localize("適用しました", "Applied"), Localize(
-                "次にゲームを起動したときに反映されます。元の設定は「バックアップから復元」で戻せます。",
+                "次回のゲーム起動時に反映されます。「バックアップから復元」で元の設定に戻せます。",
                 "The changes take effect the next time you start the game. You can return to the previous settings with “Restore Backup”."));
         });
     }
@@ -391,7 +391,7 @@ public sealed partial class MainViewModel : ObservableObject
             Editor = null;
             OnEdited();
             Dialog = new MessageDialog(this, Localize("復元しました", "Restored"), Localize(
-                "プロファイルも復元した内容になりました。", "The profile now matches the restored settings."));
+                "プロファイルにも復元した設定が反映されました。", "The profile now matches the restored settings."));
         });
     }
 
@@ -496,7 +496,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception error) when (IsExpected(error))
         {
-            Dialog = new MessageDialog(this, Localize("できませんでした", "Something Went Wrong"), error.Message);
+            Dialog = new MessageDialog(this, Localize("エラー", "Error"), error.Message);
         }
     }
 }

@@ -12,13 +12,13 @@ public sealed record SharedButton(int SchemeId, Chord Chord, IReadOnlyList<int> 
     public override int GetHashCode() => HashCode.Combine(SchemeId, Chord, ActionIds.Count);
 }
 
-/// <summary>修飾キーに単独の操作もある。組み合わせを使うたびにその操作も発動する。</summary>
+/// <summary>補助キーに単独の操作もある。組み合わせを使うたびにその操作も発動する。</summary>
 public sealed record ModifierAlsoActs(int SchemeId, Chord Chord, int ActionId) : Finding(SchemeId);
 
 /// <summary>割り当てても発動しない。</summary>
 public sealed record DeadBinding(int SchemeId, int ActionId, Chord Chord, BindingProblem Problem) : Finding(SchemeId);
 
-/// <summary>画面を閉じる・メインメニューを開く操作が、どの装置からも押せない。</summary>
+/// <summary>画面を閉じる・メインメニューを開く操作が、どのデバイスからも押せない。</summary>
 public sealed record NoWayOut(int SchemeId, int ActionId) : Finding(SchemeId);
 
 public static class ConfigurationCheck
