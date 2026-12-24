@@ -20,6 +20,8 @@ public sealed class InstalledGamesTests
         Assert.True(Fixture.Game.Catalog.HasSettings);
         Assert.Equal(("ジャンプ", "Jump"), Label(3));
         Assert.Equal(("パーティボイス切替", "Team Voice Chat Switch"), Label(65));
+        Assert.Equal(("鍵盤 C3", "Note C3"), Label(124));
+        Assert.Equal(("鍵盤 B5", "Note B5"), Label(159));
 
         static (string, string) Label(int actionId)
         {
@@ -29,6 +31,15 @@ public sealed class InstalledGamesTests
             Localization.Current = Language.Japanese;
             return (japanese, english);
         }
+    }
+
+    [GameFact]
+    public void 演奏の操作に内部名が残らず_固定の操作だけが変更できない扱いになる()
+    {
+        var catalog = Fixture.Game.Catalog;
+        var actions = Fixture.Defaults().ControlSchemes!.Single(scheme => scheme.Id == 7).ActionBindings!.Select(action => action.ActionId).ToList();
+        Assert.All(actions, id => Assert.Matches(@"\p{IsHiragana}|\p{IsKatakana}|\p{IsCJKUnifiedIdeographs}", catalog.ActionLabel(id, 7)));
+        Assert.Equal([164, 168, 169, 172, 173, 174, 177], actions.Where(id => id >= 124 && !catalog.IsEditable(id, DeviceCategory.KeyboardMouse)).Order());
     }
 
     [GameFact]

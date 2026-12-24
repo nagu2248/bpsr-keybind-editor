@@ -20,7 +20,9 @@ public sealed partial class EditorViewModel : ObservableObject
         Title = session.Catalog.ActionLabel(actionId, session.SchemesOf(actionId)[0]);
         CanSplit = schemes.Count > 1;
         IsSplit = CanSplit && (isSplit || !session.IsSameInActiveSchemes(actionId, device));
-        Note = session.Catalog.IsEditable(actionId, device) ? null : Localize("ゲーム内の設定画面では変更できない操作ですが、ここで割り当てると使用できます。", "This action cannot be changed in the in-game settings, but a binding set here works.");
+        Note = KeybindCatalog.IsPerformanceKey(actionId) ? Localize("音域C3～B5での音名です。別の音域に切り替えると、同じキーで別のオクターブの音が鳴ります。", "This is the note in the register C3–B5. In another register, the same key plays a different octave.")
+            : session.Catalog.IsEditable(actionId, device) ? null
+            : Localize("ゲーム内の設定画面では変更できない操作ですが、ここで割り当てると使用できます。", "This action cannot be changed in the in-game settings, but a binding set here works.");
         Scenes = IsSplit
             ? [.. schemes.Select(scheme => new SceneEditor(this, Descriptions.Scene(scheme), [scheme], scheme))]
             : [new SceneEditor(this, null, session.SchemesOf(actionId), schemes[0])];

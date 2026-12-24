@@ -44,5 +44,6 @@
 
 - `meta.pkg` に項目の番号ごとの位置が記録されていて、本体は `m<番号>.pkg` にある。アップデートで変更された項目は、全体が `Patch\<番号>.*` に置かれ、そちらが優先される。番号は名前から計算する（`GameContainer.Key`）
 - デフォルトのキー設定は、Unity のアセットバンドルの中の TextAsset `inputdata`（brotli で圧縮した `InputConfiguration`）
+- 演奏の操作は `SetKeyboardTable` に無く、演奏画面の設定で変更する（固定の割り当ては `Lock`）。鍵盤の鍵の音は選んでいる音域で変わり、デフォルトの音域は多くの楽器で C3～B5（ベースは C0～B2）
 - 操作名は、設定画面のテーブル `SetKeyboardTable` と、各言語のテキスト `<言語>.bytes`・`config_<言語>_pc.bytes` から組み立てる
 - インストール先は、`LocalLow\bokura\<クライアント>\Player.log` の先頭付近に Unity が出力するパスから特定する

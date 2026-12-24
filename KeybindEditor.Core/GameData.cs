@@ -12,9 +12,17 @@ public sealed class GameData
     public GameData(byte[] defaults, IReadOnlyList<CatalogSetting>? settings)
     {
         _defaults = defaults;
+        var configuration = Defaults();
+        // 演奏の操作は演奏画面の設定で変更でき、変更できないものは既定の割り当てが固定（Lock）になっている
+        var editable = (configuration.ControlSchemes ?? [])
+            .SelectMany(scheme => scheme.ActionBindings ?? [])
+            .Where(action => PerformanceActions.Contains(action.ActionId) && (action.BindingGroup ?? []).Exists(group => !group.Lock))
+            .Select(action => action.ActionId)
+            .ToHashSet();
         Catalog = new KeybindCatalog(
-            (Defaults().ActionDefines ?? []).ToDictionary(define => define.ActionId, define => define.ActionName.Value ?? ""),
-            settings);
+            (configuration.ActionDefines ?? []).ToDictionary(define => define.ActionId, define => define.ActionName.Value ?? ""),
+            settings,
+            editable);
     }
 
     public KeybindCatalog Catalog { get; }
@@ -24,7 +32,7 @@ public sealed class GameData
 }
 
 /// <summary>操作の名前と、ゲームの設定画面での扱い。</summary>
-public sealed class KeybindCatalog(IReadOnlyDictionary<int, string> internalNames, IReadOnlyList<CatalogSetting>? settings)
+public sealed class KeybindCatalog(IReadOnlyDictionary<int, string> internalNames, IReadOnlyList<CatalogSetting>? settings, IReadOnlySet<int> editablePerformance)
 {
     /// <summary>「メインメニュー」から「UIを閉じる」に変わった設定に、ゲームの英語では前の役割のまま残っている名前。</summary>
     private const string OutdatedEnglishName = "Main Menu";
@@ -60,13 +68,18 @@ public sealed class KeybindCatalog(IReadOnlyDictionary<int, string> internalName
             .ThenBy(row => row is { Keyboard: SettingState.Hidden, Gamepad: SettingState.Hidden })
             .ThenBy(row => row.Sort)
             .FirstOrDefault();
-        string?[] names = [setting is null ? null : Label(setting), internalNames.GetValueOrDefault(actionId)];
+        string?[] names = [setting is null ? null : Label(setting), PerformanceActions.Label(actionId), internalNames.GetValueOrDefault(actionId)];
         return names.FirstOrDefault(name => !string.IsNullOrEmpty(name)) ?? Localize($"操作 {actionId}", $"Action {actionId}");
     }
 
     /// <summary>ゲームの設定画面で割り当てを変えられるか。</summary>
     public bool IsEditable(int actionId, DeviceCategory device) =>
-        !HasSettings || _settings[actionId].Any(row => (device == DeviceCategory.Gamepad ? row.Gamepad : row.Keyboard) == SettingState.Editable);
+        !HasSettings
+        || (device == DeviceCategory.KeyboardMouse && editablePerformance.Contains(actionId))
+        || _settings[actionId].Any(row => (device == DeviceCategory.Gamepad ? row.Gamepad : row.Keyboard) == SettingState.Editable);
+
+    /// <summary>演奏の鍵盤の鍵か。鳴る音は選んでいる音域で変わる。</summary>
+    public static bool IsPerformanceKey(int actionId) => PerformanceActions.IsKey(actionId);
 
     private static string Label(CatalogSetting setting)
     {
