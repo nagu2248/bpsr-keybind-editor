@@ -5,6 +5,7 @@ internal static class SampleGame
 {
     private const int Play = 1;
     private const int UI = 2;
+    private const int Photo = 3;
     private const int Fishing = 5;
     private const int Performance = 7;
     private const int LeftCtrl = 306;
@@ -39,6 +40,7 @@ internal static class SampleGame
                 Action(36, Key(27), Pad(7)),
                 Action(65, Key('i', LeftCtrl)),
                 Action(99, Key('='))),
+            Scheme(Photo, "TakePhotoCommon", Action(63, Zoom, Pad(22, RB))),
             Scheme(Fishing, "Fishing", Action(29, Key('j'), Pad(13))),
             Scheme(Performance, "BandPerformance", Action(29, Key('/'))),
         ],
@@ -47,6 +49,7 @@ internal static class SampleGame
         [
             Define(1, "Move", InputType.Vector2), Define(3, "Jump"), Define(4, "Dash"), Define(7, "ComAttack"), Define(21, "HideUI"),
             Define(22, "TrackQuest"), Define(26, "EnableMap"), Define(29, "Chat"), Define(36, "ExitUI"), Define(62, "Mounts"),
+            Define(63, "TakePhotoZoom", InputType.AxisVector2),
             Define(65, "TeamVoice"), Define(99, "AutoRun"), Define(100, "PathFinding"),
         ],
         ActionGroups =
@@ -56,7 +59,7 @@ internal static class SampleGame
         ],
         SchemeGroups =
         [
-            Group(1, [Play, UI, Fishing], [LeftCtrl], [LB, RB, LT]),
+            Group(1, [Play, UI, Photo, Fishing], [LeftCtrl], [LB, RB, LT]),
             Group(3, [Performance], [], []),
         ],
     };
@@ -74,6 +77,7 @@ internal static class SampleGame
         // ゲームの英語では、前の役割の名前のまま残っている
         Setting(108, 36, "UIを閉じる", "Main Menu", SettingState.Hidden, SettingState.Hidden),
         Setting(131, 62, "乗り物", "Mount"),
+        Setting(303, 63, "カメラのズームイン/アウト", "Camera Zoom", scheme: Photo),
         // 画面に出ない行にも同じ操作の別の名前がある
         Setting(31, 65, "別の名前", "Another Name", SettingState.Hidden, SettingState.Hidden),
         Setting(132, 65, "パーティボイス切替", "Team Voice Chat Switch", gamepad: SettingState.Hidden),
@@ -82,13 +86,15 @@ internal static class SampleGame
     ];
 
     private static CatalogSetting Setting(
-        int id, int actionId, string japanese, string english, SettingState keyboard = SettingState.Editable, SettingState gamepad = SettingState.Editable) =>
-        new(id, actionId, Play, id, keyboard, gamepad, new LocalizedText(japanese, english));
+        int id, int actionId, string japanese, string english, SettingState keyboard = SettingState.Editable, SettingState gamepad = SettingState.Editable, int scheme = Play) =>
+        new(id, actionId, scheme, id, keyboard, gamepad, new LocalizedText(japanese, english));
 
     private static BindingGroup Move => new()
     {
         Bindings = [Direction('w', 2, 1), Direction('s', 2, -1), Direction('a', 1, -1), Direction('d', 1, 1)],
     };
+
+    private static BindingGroup Zoom => new() { Bindings = [Direction('u', 2, -1), Direction('o', 2, 1)] };
 
     private static Binding Direction(int key, int axis, int direction) =>
         new() { DeviceType = (int)InputDevice.Keyboard, ElementId = key, AxisType = axis, Direction = direction };

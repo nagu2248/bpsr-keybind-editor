@@ -8,6 +8,10 @@ namespace KeybindEditor.Core;
 /// </summary>
 public static class InputElements
 {
+    public const int Wheel = 7;
+    public const int MouseHorizontal = 9;
+    public const int MouseVertical = 10;
+
     // 一覧に無いキーは割り当てに書いても動かない。ゲームの InputBindableElements.KeyBoardElements と同じ並び
     // （GAME-BEHAVIOR.md「読み取るキー」）
     private static readonly (int Id, string Name)[] KeyboardKeys =
@@ -30,8 +34,8 @@ public static class InputElements
 
     private static readonly (int Id, LocalizedText Name)[] MouseAxes =
     [
-        (7, new("ホイール", "Wheel")), (8, new("ホイール（横）", "Wheel (Horizontal)")),
-        (9, new("マウス移動（横）", "Mouse Move (Horizontal)")), (10, new("マウス移動（縦）", "Mouse Move (Vertical)")),
+        (Wheel, new("ホイール", "Wheel")), (8, new("ホイール（横）", "Wheel (Horizontal)")),
+        (MouseHorizontal, new("マウス移動（横）", "Mouse Move (Horizontal)")), (MouseVertical, new("マウス移動（縦）", "Mouse Move (Vertical)")),
     ];
 
     private static readonly (int Id, LocalizedText Xbox, LocalizedText PlayStation)[] GamepadButtons =

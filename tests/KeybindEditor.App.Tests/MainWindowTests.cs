@@ -120,6 +120,34 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void 向きのある操作にホイールとスティックの枠を足せる()
+    {
+        const int photo = 3, zoom = 63, wheel = 7, rightStick = 22;
+        var window = Open();
+        Model(window).IsGamepad = false;
+        Select(window, "カメラのズームイン/アウト");
+        Click(window, "ホイールでも使えるようにする");
+        Shoot(window, "wheel");
+        Model(window).IsGamepad = true;
+        Select(window, "カメラのズームイン/アウト");
+        Click(window, "外す");
+        Click(window, "スティックでも使えるようにする");
+        var stick = Assert.Single(Assert.Single(Assert.Single(Model(window).Editor!.Scenes).Slots).Keys);
+        stick.Element = stick.Elements.Single(option => option.Element == rightStick);
+        Settle();
+        Shoot(window, "stick");
+        Click(window, "ゲームに適用");
+        Click(window, "適用する");
+
+        var saved = Saved().FindBindings(photo, zoom)!;
+        var keyboard = BindingSlots.Read(saved, DeviceCategory.KeyboardMouse);
+        Assert.Equal(2, keyboard.Count);
+        Assert.Equal([new ProfileKey(InputDevice.Mouse, wheel, Axis: 2)], keyboard[1]);
+        Assert.Equal([new ProfileKey(InputDevice.Gamepad, rightStick)], Assert.Single(BindingSlots.Read(saved, DeviceCategory.Gamepad)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void 起動中に外で足されたプロファイルを選べて_消されても編集中のものは残る()
     {
         var window = Open();

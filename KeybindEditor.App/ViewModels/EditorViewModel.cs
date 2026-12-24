@@ -91,10 +91,21 @@ public sealed partial class SceneEditor : ObservableObject
         var slots = Saved;
         Slots = [.. slots.Select((slot, index) => new SlotEditor(this, index, slot))];
         if (Slots.Count == 0) AddSlot();
+        AddAxisLabel = editor.Session.TypeOf(editor.ActionId) switch
+        {
+            InputType.Button => null,
+            _ when editor.Device == DeviceCategory.KeyboardMouse && slots.Any(slot => slot.Any(key => InputElements.IsAxis(key.Device, key.Element))) => null,
+            _ when editor.Device == DeviceCategory.Gamepad => Localize("スティックでも使えるようにする", "Add a stick"),
+            InputType.AxisVector2 => Localize("ホイールでも使えるようにする", "Add the mouse wheel"),
+            _ => Localize("マウスの動きでも使えるようにする", "Add mouse movement"),
+        };
     }
 
     public string? Name { get; }
     public EditorViewModel Editor => _editor;
+
+    /// <summary>スティックやホイールの枠を足すボタンの文言。押す操作と、もうマウスの枠がある操作では null。</summary>
+    public string? AddAxisLabel { get; }
 
     [ObservableProperty]
     public partial IReadOnlyList<SlotEditor> Slots { get; private set; }
@@ -103,11 +114,23 @@ public sealed partial class SceneEditor : ObservableObject
 
     /// <summary>空の枠を出す。ボタンを決めるまでは設定に入れない。</summary>
     [RelayCommand]
-    private void AddSlot()
+    private void AddSlot() => ShowBlank(BlankButtons());
+
+    [RelayCommand]
+    private void AddAxisSlot()
     {
-        if (Slots.Count > Saved.Count) return;
-        Slots = [.. Slots, new SlotEditor(this, Slots.Count, Blank())];
+        if (_editor.Device == DeviceCategory.Gamepad) ShowBlank([new ProfileKey(InputDevice.Gamepad, Binding.Unassigned)]);
+        else Replace(FreeSlot(), MouseAxes());
     }
+
+    private void ShowBlank(IReadOnlyList<ProfileKey> keys)
+    {
+        var index = FreeSlot();
+        Slots = [.. Slots.Take(index), new SlotEditor(this, index, keys), .. Slots.Take(Saved.Count).Skip(index + 1)];
+    }
+
+    /// <summary>次に使う枠。外した後に空のまま残っている枠があれば、それを使う。</summary>
+    private int FreeSlot() => Saved.TakeWhile(slot => slot.Any(key => key.Element >= 0)).Count();
 
     internal void Replace(int index, IReadOnlyList<ProfileKey> keys)
     {
@@ -125,7 +148,7 @@ public sealed partial class SceneEditor : ObservableObject
     }
 
     /// <summary>向きのある操作（移動など）は向きごとに 1 つずつ置く。向きの番号はゲームの割り当てと同じ（軸 1 = 横・2 = 縦、向き ±1）。</summary>
-    private IReadOnlyList<ProfileKey> Blank()
+    private IReadOnlyList<ProfileKey> BlankButtons()
     {
         var device = _editor.Device == DeviceCategory.Gamepad ? InputDevice.Gamepad : InputDevice.Keyboard;
         (int Axis, int Direction)[] directions = _editor.Session.TypeOf(_editor.ActionId) switch
@@ -136,6 +159,11 @@ public sealed partial class SceneEditor : ObservableObject
         };
         return [.. directions.Select(entry => new ProfileKey(device, Binding.Unassigned, 0, entry.Axis, entry.Direction))];
     }
+
+    /// <summary>ゲームの既定の「ズーム」（ホイール）と「視点の回転」（マウスの動き）と同じ形。</summary>
+    private IReadOnlyList<ProfileKey> MouseAxes() => _editor.Session.TypeOf(_editor.ActionId) == InputType.AxisVector2
+        ? [new ProfileKey(InputDevice.Mouse, InputElements.Wheel, Axis: 2)]
+        : [new ProfileKey(InputDevice.Mouse, InputElements.MouseHorizontal, Axis: 1), new ProfileKey(InputDevice.Mouse, InputElements.MouseVertical, Axis: 2)];
 }
 
 public sealed partial class SlotEditor

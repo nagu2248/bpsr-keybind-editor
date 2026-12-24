@@ -54,6 +54,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <Button Classes="link" Content="{app:Text '別のボタンでも使えるようにする', 'Add another button'}" Command="{Binding AddSlotCommand}" HorizontalAlignment="Left" />
+              <Button Classes="link" Content="{Binding AddAxisLabel}" Command="{Binding AddAxisSlotCommand}" IsVisible="{Binding AddAxisLabel, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
