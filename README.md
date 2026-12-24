@@ -11,8 +11,7 @@ A Windows app that edits the key settings of *Blue Protocol: Star Resonance* wit
 - Assign several buttons to one action, and use any key or button as a modifier
 - Save your settings as a profile, and apply it again after a game update or on another account or PC
 - See which actions each button triggers, and get warnings about conflicts before you apply changes
-
-The app is available in English and Japanese.
+- Available in English and Japanese
 
 This is an unofficial tool that I made as a personal project. Check the terms of service for your region, and use it at your own risk.
 
@@ -25,28 +24,33 @@ This is an unofficial tool that I made as a personal project. Check the terms of
 
 ## Install
 
-1. Download `BpsrKeybindEditor-<version>-win-x64.zip` from [Releases](../../releases). You can verify the file hash with `SHA256SUMS.txt`.
-2. Extract it to a folder such as `%LOCALAPPDATA%\Programs\BpsrKeybindEditor\` and start `BpsrKeybindEditor.exe`.
+You need 64-bit Windows. You do not need to install .NET.
 
-You need 64-bit Windows. You do not need to install .NET. The app is not signed, so Windows may show a SmartScreen warning.
+1. Download `BpsrKeybindEditor-<version>-win-x64.zip` from [Releases](../../releases). The file hashes are in `SHA256SUMS.txt`.
+2. Extract it to a folder such as `%LOCALAPPDATA%\Programs\BpsrKeybindEditor\`.
+3. Start `BpsrKeybindEditor.exe`.
+
+The app is not signed, so Windows may show a SmartScreen warning.
 
 To uninstall, delete the folder and `%LOCALAPPDATA%\BpsrKeybindEditor\` (profiles and backups).
 
 ## Use
 
-1. If no account appears, change one key in the in-game settings, save it, close the game, and restart the app.
-2. Select an action, then click **Record** and press a button, or choose one from the lists. Changes are saved to your profile automatically.
-3. Close the game and click **Apply to Game**. Check the list of changes and warnings, then click **Apply**.
-4. The changes take effect the next time you start the game.
+1. Select an action, then click **Record** and press a button, or choose one from the lists. Changes are saved to your profile automatically.
+2. Close the game and click **Apply to Game**.
+3. Check the list of changes and warnings, then click **Apply**.
+4. Start the game. The changes are now in effect.
 
-After a game update, start the game once and close it, and then open the app. If the update changed your settings, the app offers to reapply your profile.
-
-To go back to earlier settings, click **Restore Backup**. You can change the display language in **Settings**.
+- **No account appears**: change one key in the in-game settings, save it, close the game, and restart the app.
+- **After a game update**: start the game once and close it, and then open the app. If the update changed your settings, the app offers to reapply your profile.
+- **Go back to earlier settings**: click **Restore Backup**.
+- **Change the display language**: open **Settings**.
 
 ## Limits
 
 - Tested only with the Asia client (`StarASIA`). Other clients seem to use the same file layout, but they are untested.
-- A binding can have one modifier. Hold-only bindings, rapid fire and using stick directions as buttons are not supported.
+- A binding can have one modifier.
+- Hold-only bindings, rapid fire and using stick directions as buttons are not supported.
 - You cannot choose keys that the game does not support, such as Insert, Delete, Home, End, Page Up and Page Down.
 - Basic Attack can only be assigned to mouse and controller buttons.
 
