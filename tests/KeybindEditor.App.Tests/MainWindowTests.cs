@@ -120,6 +120,34 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void 起動中に外で足されたプロファイルを選べて_消されても編集中のものは残る()
+    {
+        var window = Open();
+        var model = Model(window);
+        var original = model.SelectedProfile!;
+        Select(window, "ジャンプ");
+        Click(window, "外す");
+        var count = model.ChangeCount;
+
+        var profiles = new ProfileStore(Path.Combine(_root, "profile"));
+        profiles.Save(profiles.Load(original) with { Name = "追加", Bindings = [] });
+        model.PollProfiles();
+        Settle();
+        Assert.Contains("追加", model.ProfileNames);
+        Assert.Equal((original, count), (model.SelectedProfile, model.ChangeCount));
+
+        model.SelectedProfile = "追加";
+        Settle();
+        Assert.NotEqual(count, model.ChangeCount);
+
+        profiles.Delete("追加");
+        model.PollProfiles();
+        Settle();
+        Assert.Equal("追加", model.SelectedProfile);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void キーボードのキーを修飾キーと一緒に押して割り当てる()
     {
         var window = Open();

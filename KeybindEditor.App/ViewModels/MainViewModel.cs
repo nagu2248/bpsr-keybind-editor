@@ -188,6 +188,12 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>ゲームの起動と、押して設定の入力を見る。ウィンドウが定期的に呼ぶ。</summary>
     public void PollGame() => IsGameRunning = _loaded is not null && _saves.IsGameRunning(_loaded.Location);
 
+    /// <summary>アプリの外で足されたか消されたプロファイルを、選択肢に反映する。ウィンドウが定期的に呼ぶ。</summary>
+    public void PollProfiles()
+    {
+        if (!ProfileChoices(SelectedProfile).SequenceEqual(ProfileNames)) OnProfilesChanged();
+    }
+
     public void PollGamepad() => (Dialog as CaptureDialog)?.Poll(_gamepad);
 
     partial void OnSelectedAccountChanged(AccountItem? value)
@@ -307,25 +313,31 @@ public sealed partial class MainViewModel : ObservableObject
         Refresh(isSplit);
     }
 
-    internal void OnProfilesChanged()
+    internal void OnProfilesChanged() => ShowProfiles(SelectedProfile);
+
+    private void ShowProfiles(string? selected)
     {
         _isSwitching = true;
-        var selected = SelectedProfile;
         ProfileNames.Clear();
-        foreach (var name in _profiles.Names()) ProfileNames.Add(name);
+        foreach (var name in ProfileChoices(selected)) ProfileNames.Add(name);
         SelectedProfile = selected;
         _isSwitching = false;
     }
 
+    /// <summary>使っているプロファイルは、ファイルを消されても残す。編集すれば保存し直される。</summary>
+    private IReadOnlyList<string> ProfileChoices(string? selected)
+    {
+        var names = _profiles.Names();
+        return selected is not null && !names.Contains(selected) ? [selected, .. names] : names;
+    }
+
     internal void OnProfileRenamed(string before, string after)
     {
-        var selected = SelectedProfile == before ? after : SelectedProfile;
         SaveState(_state with
         {
             Accounts = _state.Accounts.ToDictionary(entry => entry.Key, entry => entry.Value.Profile == before ? entry.Value with { Profile = after } : entry.Value),
         });
-        OnProfilesChanged();
-        SwitchProfile(selected!);
+        ShowProfiles(SelectedProfile == before ? after : SelectedProfile);
     }
 
     [RelayCommand(CanExecute = nameof(CanApply))]

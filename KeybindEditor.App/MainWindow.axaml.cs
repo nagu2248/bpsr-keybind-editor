@@ -28,7 +28,11 @@ public sealed partial class MainWindow : Window, IFilePicker
         DataContext = _model = model;
         model.Files = this;
         _gamepadTimer = new DispatcherTimer(GamepadInterval, DispatcherPriority.Input, (_, _) => model.PollGamepad());
-        _gameTimer = new DispatcherTimer(GameInterval, DispatcherPriority.Background, (_, _) => model.PollGame());
+        _gameTimer = new DispatcherTimer(GameInterval, DispatcherPriority.Background, (_, _) =>
+        {
+            model.PollGame();
+            model.PollProfiles();
+        });
         AddHandler(KeyDownEvent, OnCaptureKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnCaptureKeyUp, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnCapturePointerPressed, RoutingStrategies.Tunnel);
