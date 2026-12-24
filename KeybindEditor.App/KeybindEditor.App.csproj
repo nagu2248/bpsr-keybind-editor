@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>BpsrKeybindEditor</AssemblyName>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- ウィンドウはコードからだけ作る -->
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
@@ -11,6 +12,9 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/icon.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KeybindEditor.Core/KeybindEditor.Core.csproj" />

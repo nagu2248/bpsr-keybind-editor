@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>keybind-editor</AssemblyName>
+    <ApplicationIcon>../KeybindEditor.App/Assets/icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../KeybindEditor.Core/KeybindEditor.Core.csproj" />
