@@ -37,13 +37,13 @@ To uninstall, delete the folder and `%LOCALAPPDATA%\BpsrKeybindEditor\` (profile
 ## Use
 
 1. Select an action, then click **Record** and press a button, or choose one from the lists. Changes are saved to your profile automatically.
-2. Close the game and click **Apply to Game**.
+2. Close the game and click **Apply to game**.
 3. Check the list of changes and warnings, then click **Apply**.
 4. Start the game. The changes are now in effect.
 
 - **No account appears**: change one key in the in-game settings, save it, close the game, and restart the app.
 - **After a game update**: start the game once and close it, and then open the app. If the update changed your settings, the app offers to reapply your profile.
-- **Go back to earlier settings**: click **Restore Backup**.
+- **Go back to earlier settings**: click **Restore backup**.
 - **Change the display language**: open **Settings**.
 
 ## Limits

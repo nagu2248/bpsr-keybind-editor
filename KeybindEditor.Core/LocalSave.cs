@@ -34,7 +34,7 @@ public sealed class LocalSave
     {
         var body = Decompress(file);
         var reader = new TolerantReader(body);
-        if (reader.ReadByte() != DictionaryCount) throw new SaveFormatException(Localize("セーブデータのヘッダーが対応していない形式です", "The save file header has an unsupported format."));
+        if (reader.ReadByte() != DictionaryCount) throw new SaveFormatException(Localize("セーブデータのヘッダーが対応していない形式です。", "The save file header has an unsupported format."));
 
         Range? configuration = null;
         ReadEntries(_ => reader.ReadString());
@@ -44,12 +44,12 @@ public sealed class LocalSave
             var length = Math.Max(reader.ReadInt32(), 0);
             if (key == InputConfigurationKey && length > 0)
             {
-                if (configuration is not null) throw new SaveFormatException(Localize("セーブデータにキー設定が 2 つ含まれています", "The save file contains two sets of key settings."));
+                if (configuration is not null) throw new SaveFormatException(Localize("セーブデータにキー設定が 2 つ含まれています。", "The save file contains two sets of key settings."));
                 configuration = reader.Position..(reader.Position + length);
             }
             reader.ReadBytes(length);
         });
-        if (!reader.AtEnd) throw new SaveFormatException(Localize("セーブデータの末尾に余分なデータがあります", "There is extra data at the end of the save file."));
+        if (!reader.AtEnd) throw new SaveFormatException(Localize("セーブデータの末尾に余分なデータがあります。", "There is extra data at the end of the save file."));
         return configuration is { } range ? new LocalSave(body, range) : null;
 
         void ReadEntries(Action<string?> readValue)
@@ -59,7 +59,7 @@ public sealed class LocalSave
                 var key = reader.ReadString().Value;
                 for (var entries = reader.ReadInt32(); entries > 0; entries--)
                 {
-                    if (reader.ReadByte() != EntryFieldCount) throw new SaveFormatException(Localize($"セーブデータの項目 {key} が対応していない形式です", $"Save entry {key} has an unsupported format."));
+                    if (reader.ReadByte() != EntryFieldCount) throw new SaveFormatException(Localize($"セーブデータの項目 {key} が対応していない形式です。", $"Save entry {key} has an unsupported format."));
                     reader.ReadInt32();
                     readValue(key);
                 }
@@ -89,9 +89,9 @@ public sealed class LocalSave
         }
         catch (InvalidDataException error)
         {
-            throw new SaveFormatException(Localize($"セーブデータを展開できません: {error.Message}", $"The save file could not be decompressed: {error.Message}"));
+            throw new SaveFormatException(Localize($"セーブデータを展開できませんでした: {error.Message}", $"The save file could not be decompressed: {error.Message}"));
         }
-        return output.Length > 0 ? output.ToArray() : throw new SaveFormatException(Localize("セーブデータが空です", "The save file is empty."));
+        return output.Length > 0 ? output.ToArray() : throw new SaveFormatException(Localize("セーブデータが空です。", "The save file is empty."));
     }
 
     private static byte[] Compress(byte[] body)

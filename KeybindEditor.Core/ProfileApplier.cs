@@ -24,17 +24,17 @@ public static class ProfileApplier
         foreach (var entry in profile.Bindings)
         {
             var action = result.FindBindings(entry.SchemeId, entry.ActionId)
-                ?? throw new SaveFormatException(Localize($"システム {entry.SchemeId} に操作 {entry.ActionId}（{entry.ActionName}）がありません", $"Context {entry.SchemeId} has no action {entry.ActionId} ({entry.ActionName})."));
+                ?? throw new SaveFormatException(Localize($"システム {entry.SchemeId} に操作 {entry.ActionId}（{entry.ActionName}）がありません。", $"Context {entry.SchemeId} has no action {entry.ActionId} ({entry.ActionName})."));
             var name = result.FindDefinition(entry.ActionId)?.ActionName.Value;
             if (entry.ActionName is not null && name != entry.ActionName)
-                throw new SaveFormatException(Localize($"操作 {entry.ActionId} が {entry.ActionName} から {name} に変更されています", $"Action {entry.ActionId} has changed from {entry.ActionName} to {name}."));
+                throw new SaveFormatException(Localize($"操作 {entry.ActionId} が {entry.ActionName} から {name} に変更されています。", $"Action {entry.ActionId} has changed from {entry.ActionName} to {name}."));
             BindingSlots.Write(action, entry.Device, entry.Slots);
         }
 
         foreach (var entry in profile.Modifiers)
         {
             var modifiers = result.SchemeGroups?.Find(group => group.Id == entry.SchemeGroupId)?.ModifierConfiguration
-                ?? throw new SaveFormatException(Localize($"システムのグループ {entry.SchemeGroupId} がありません", $"Context group {entry.SchemeGroupId} does not exist."));
+                ?? throw new SaveFormatException(Localize($"システムのグループ {entry.SchemeGroupId} がありません。", $"Context group {entry.SchemeGroupId} does not exist."));
             SetEnabled(modifiers, entry.Device, [.. entry.Enabled]);
         }
 

@@ -61,7 +61,7 @@ public sealed class SaveStore(string saveRoot, string backupRoot, Func<string, b
     public LoadedSave Load(SaveLocation location)
     {
         var file = File.ReadAllBytes(location.Path);
-        var save = LocalSave.Parse(file) ?? throw new SaveFormatException(Localize("セーブデータにキー設定が含まれていません", "This save file has no key settings."));
+        var save = LocalSave.Parse(file) ?? throw new SaveFormatException(Localize("セーブデータにキー設定が含まれていません。", "This save file has no key settings."));
         var configuration = InputConfiguration.Parse(save.ConfigurationBytes);
         var isWritable = configuration.ToBytes().AsSpan().SequenceEqual(save.ConfigurationBytes.Span);
         return new LoadedSave(location, save, configuration, Hash(file), isWritable);
@@ -70,11 +70,11 @@ public sealed class SaveStore(string saveRoot, string backupRoot, Func<string, b
     /// <summary>元のファイルをバックアップしてから、キー設定を差し替える。</summary>
     public Backup Write(LoadedSave loaded, InputConfiguration configuration)
     {
-        if (!loaded.IsWritable) throw new SaveRejectedException(Localize("セーブデータがこのアプリの対応していない形式のため、書き込めません", "This app does not support the format of the save file, so it cannot write to it."));
+        if (!loaded.IsWritable) throw new SaveRejectedException(Localize("セーブデータがこのアプリの対応していない形式のため、書き込めません。", "This app does not support the format of the save file, so it cannot write to it."));
         var bytes = configuration.ToBytes();
         var file = loaded.Save.WithConfiguration(bytes);
         var written = LocalSave.Parse(file);
-        if (written is null || !written.ConfigurationBytes.Span.SequenceEqual(bytes)) throw new SaveRejectedException(Localize("書き込むデータの検証に失敗しました", "The data to be written failed verification."));
+        if (written is null || !written.ConfigurationBytes.Span.SequenceEqual(bytes)) throw new SaveRejectedException(Localize("設定を書き込めませんでした。書き込むデータに問題があります。セーブデータは変更されていません。", "The settings could not be written because the data had a problem. The save file was not changed."));
         return Replace(loaded.Location, loaded.Sha256, file);
     }
 
@@ -98,16 +98,16 @@ public sealed class SaveStore(string saveRoot, string backupRoot, Func<string, b
 
     private Backup Replace(SaveLocation location, string expectedHash, byte[] content)
     {
-        if (isRunning(location.Client)) throw new SaveRejectedException(Localize("ゲームが起動しています。終了してから適用してください", "The game is running. Close it before applying."));
+        if (isRunning(location.Client)) throw new SaveRejectedException(Localize("ゲームが起動しています。終了してからもう一度実行してください。", "The game is running. Close it and try again."));
         var original = File.ReadAllBytes(location.Path);
-        if (Hash(original) != expectedHash) throw new SaveRejectedException(Localize("読み込み後にセーブデータが変更されています。再読み込みしてください", "The save file has changed since it was loaded. Load it again."));
+        if (Hash(original) != expectedHash) throw new SaveRejectedException(Localize("読み込み後にセーブデータが変更されています。このアプリを再起動してください。", "The save file has changed since it was loaded. Restart this app."));
 
         var backup = CreateBackup(location, original);
         var temporary = location.Path + ".keybind-editor.tmp";
         try
         {
             File.WriteAllBytes(temporary, content);
-            if (Hash(File.ReadAllBytes(temporary)) != Hash(content)) throw new SaveRejectedException(Localize("一時ファイルの内容が書き込んだデータと一致しません", "The temporary file does not match the data written."));
+            if (Hash(File.ReadAllBytes(temporary)) != Hash(content)) throw new SaveRejectedException(Localize("設定を書き込めませんでした。一時ファイルを正しく保存できていません。もう一度実行してください。", "The settings could not be written because the temporary file was not saved correctly. Try again."));
             File.Move(temporary, location.Path, overwrite: true);
         }
         finally
@@ -124,7 +124,7 @@ public sealed class SaveStore(string saveRoot, string backupRoot, Func<string, b
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, SaveFileName);
         File.WriteAllBytes(path, original);
-        if (Hash(File.ReadAllBytes(path)) != Hash(original)) throw new SaveRejectedException(Localize("バックアップの内容が元のファイルと一致しません", "The backup file does not match the original."));
+        if (Hash(File.ReadAllBytes(path)) != Hash(original)) throw new SaveRejectedException(Localize("設定を書き込めませんでした。バックアップを正しく保存できていません。もう一度実行してください。", "The settings could not be written because the backup was not saved correctly. Try again."));
         return new Backup(directory, createdAt);
     }
 

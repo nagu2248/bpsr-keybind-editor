@@ -48,7 +48,7 @@
 
     <DataTemplate DataType="vm:ConfirmDialog">
       <StackPanel Spacing="14" Width="560">
-        <TextBlock Classes="heading" Text="{app:Text 'ゲームに適用', 'Apply to Game'}" />
+        <TextBlock Classes="heading" Text="{app:Text 'ゲームに適用', 'Apply to game'}" />
         <ScrollViewer MaxHeight="360">
           <StackPanel Spacing="10">
             <ItemsControl ItemsSource="{Binding Changes}">
@@ -67,7 +67,7 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
-        <TextBlock Classes="note" Text="{app:Text '現在の設定は自動でバックアップされます。変更は次回のゲーム起動時に反映されます。', 'Your current settings are kept as a backup. The changes take effect the next time you start the game.'}" />
+        <TextBlock Classes="note" Text="{app:Text '現在の設定は自動でバックアップされます。変更は次回のゲーム起動時に反映されます。', 'Your current settings are backed up automatically. The changes take effect the next time you start the game.'}" />
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
           <Button Content="{app:Text 'キャンセル', 'Cancel'}" Command="{Binding CloseCommand}" IsCancel="True" />
           <Button Classes="primary" Content="{app:Text '適用', 'Apply'}" Command="{Binding ApplyCommand}" IsDefault="True" />
@@ -82,7 +82,7 @@
         <Border Name="CaptureArea" Background="{StaticResource Control}" CornerRadius="8" Height="90">
           <Panel>
             <app:TokenList ItemsSource="{Binding Tokens}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            <TextBlock Classes="note" Text="{app:Text 'マウスボタンはこの枠内で押してください', 'Press mouse buttons inside this box'}" IsVisible="{Binding !IsGamepad}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" />
+            <TextBlock Classes="note" Text="{app:Text 'マウスボタンはこの枠内で押してください。', 'Press mouse buttons inside this box.'}" IsVisible="{Binding !IsGamepad}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" />
           </Panel>
         </Border>
         <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -92,7 +92,7 @@
 
     <DataTemplate DataType="vm:RestoreDialog">
       <StackPanel Spacing="14" Width="440">
-        <TextBlock Classes="heading" Text="{app:Text 'バックアップから復元', 'Restore Backup'}" />
+        <TextBlock Classes="heading" Text="{app:Text 'バックアップから復元', 'Restore backup'}" />
         <TextBlock Classes="note" Text="{app:Text '変更を適用する前の設定に戻します。ゲームを終了してから復元してください。', 'Go back to the settings from before a change was applied. Close the game before restoring.'}" />
         <TextBlock Text="{app:Text 'バックアップはまだありません。', 'There are no backups yet.'}" IsVisible="{Binding IsEmpty}" />
         <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" MaxHeight="300" IsVisible="{Binding !IsEmpty}">
@@ -111,7 +111,7 @@
 
     <DataTemplate DataType="vm:ProfilesDialog">
       <StackPanel Spacing="14" Width="520">
-        <TextBlock Classes="heading" Text="{app:Text 'プロファイルの管理', 'Manage Profiles'}" />
+        <TextBlock Classes="heading" Text="{app:Text 'プロファイルの管理', 'Manage profiles'}" />
         <TextBlock Classes="note" Text="{app:Text '別の PC で使うには、エクスポートしたファイルをその PC でインポートしてください。', 'To use a profile on another PC, export it here and import the file there.'}" />
         <ListBox ItemsSource="{Binding Names}" SelectedItem="{Binding Selected}" MaxHeight="240" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -147,7 +147,7 @@
             </StackPanel>
             <CheckBox IsChecked="{Binding PlayStationLabels}" Content="{app:Text 'PlayStation のボタン名で表示', 'Show PlayStation button names'}" />
             <StackPanel Spacing="4">
-              <TextBlock Text="{app:Text 'ゲーム内の設定画面での連動', 'Linked Actions in the In-Game Settings'}" FontWeight="Bold" />
+              <TextBlock Text="{app:Text 'ゲーム内の設定画面での連動', 'Linked actions in the in-game settings'}" FontWeight="Bold" />
               <TextBlock Classes="note" Text="{app:Text 'チェックを入れた操作は、ゲーム内の設定画面で 1 つを変更すると、連動して同じボタンに変わります。チェックを外すと個別に変更できます。このアプリでの変更には影響しません。', 'When a check box is on, changing one of its actions in the in-game settings changes all of them. Turn it off to change them separately. This does not affect changes made in this app.'}" />
               <ItemsControl ItemsSource="{Binding Links}">
                 <ItemsControl.ItemTemplate>
@@ -167,7 +167,7 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding HasAccount}">
       <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1" Padding="16,10">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{app:Text 'バックアップから復元', 'Restore Backup'}" Command="{Binding RestoreBackupCommand}" />
+          <Button DockPanel.Dock="Right" Content="{app:Text 'バックアップから復元', 'Restore backup'}" Command="{Binding RestoreBackupCommand}" />
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Classes="muted" Text="{app:Text 'アカウント', 'Account'}" VerticalAlignment="Center" />
             <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" AutomationProperties.Name="{app:Text 'アカウント', 'Account'}">
@@ -179,7 +179,7 @@
             </ComboBox>
             <TextBlock Classes="muted" Text="{app:Text 'プロファイル', 'Profile'}" VerticalAlignment="Center" />
             <ComboBox ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfile}" MinWidth="120" AutomationProperties.Name="{app:Text 'プロファイル', 'Profile'}" />
-            <Button Content="{app:Text 'プロファイルの管理', 'Manage Profiles'}" Command="{Binding ManageProfilesCommand}" />
+            <Button Content="{app:Text 'プロファイルの管理', 'Manage profiles'}" Command="{Binding ManageProfilesCommand}" />
           </StackPanel>
         </DockPanel>
       </Border>
@@ -188,8 +188,8 @@
               IsVisible="{Binding ExternalChange, Converter={x:Static ObjectConverters.IsNotNull}}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" Margin="12,0,0,0">
-            <Button Classes="primary" Content="{app:Text 'プロファイルを再適用', 'Reapply Profile'}" Command="{Binding ApplyCommand}" />
-            <Button Content="{app:Text 'ゲームの現在の設定を使用', 'Use Current Game Settings'}" Command="{Binding RevertCommand}" />
+            <Button Classes="primary" Content="{app:Text 'プロファイルを再適用', 'Reapply profile'}" Command="{Binding ApplyCommand}" />
+            <Button Content="{app:Text 'ゲームの現在の設定を使用', 'Use current game settings'}" Command="{Binding RevertCommand}" />
           </StackPanel>
           <TextBlock Classes="warning" Text="{Binding ExternalChange}" VerticalAlignment="Center" />
         </DockPanel>
@@ -200,11 +200,11 @@
         <StackPanel Orientation="Horizontal" Spacing="12">
           <StackPanel Orientation="Horizontal" Spacing="-1">
             <RadioButton Classes="segment" GroupName="Device" CornerRadius="8,0,0,8" Content="{app:Text 'ゲームパッド', 'Controller'}" IsChecked="{Binding IsGamepad}" />
-            <RadioButton Classes="segment" GroupName="Device" CornerRadius="0,8,8,0" Content="{app:Text 'キーボード・マウス', 'Keyboard &amp; Mouse'}" IsChecked="{Binding !IsGamepad}" />
+            <RadioButton Classes="segment" GroupName="Device" CornerRadius="0,8,8,0" Content="{app:Text 'キーボード・マウス', 'Keyboard &amp; mouse'}" IsChecked="{Binding !IsGamepad}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="-1">
-            <RadioButton Classes="segment" GroupName="View" CornerRadius="8,0,0,8" Content="{app:Text '操作別', 'By Action'}" IsChecked="{Binding !IsButtonView}" />
-            <RadioButton Classes="segment" GroupName="View" CornerRadius="0,8,8,0" Content="{app:Text 'ボタン別', 'By Button'}" IsChecked="{Binding IsButtonView}" />
+            <RadioButton Classes="segment" GroupName="View" CornerRadius="8,0,0,8" Content="{app:Text '操作別', 'By action'}" IsChecked="{Binding !IsButtonView}" />
+            <RadioButton Classes="segment" GroupName="View" CornerRadius="0,8,8,0" Content="{app:Text 'ボタン別', 'By button'}" IsChecked="{Binding IsButtonView}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsButtonView}">
             <TextBlock Classes="muted" Text="{app:Text 'システム', 'Context'}" VerticalAlignment="Center" />
@@ -324,8 +324,8 @@
       <Border Grid.Row="4" Background="{StaticResource Paper}" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0" Padding="16,10">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
-            <Button Content="{app:Text '変更を破棄', 'Discard Changes'}" Command="{Binding RevertCommand}" />
-            <Button Classes="primary" Content="{app:Text 'ゲームに適用', 'Apply to Game'}" Command="{Binding ApplyCommand}" />
+            <Button Content="{app:Text '変更を破棄', 'Discard changes'}" Command="{Binding RevertCommand}" />
+            <Button Classes="primary" Content="{app:Text 'ゲームに適用', 'Apply to game'}" Command="{Binding ApplyCommand}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
             <TextBlock Text="{Binding ChangeText}" />
@@ -344,7 +344,7 @@
         </ComboBox.ItemTemplate>
       </ComboBox>
       <TextBlock Text="{Binding EmptyMessage}" TextWrapping="Wrap" />
-      <Button Classes="primary" Content="{app:Text 'ゲームのフォルダーを選択', 'Choose Game Folder'}" Command="{Binding PickGameFolderCommand}" IsVisible="{Binding NeedsGame}" HorizontalAlignment="Center" />
+      <Button Classes="primary" Content="{app:Text 'ゲームのフォルダーを選択', 'Choose game folder'}" Command="{Binding PickGameFolderCommand}" IsVisible="{Binding NeedsGame}" HorizontalAlignment="Center" />
     </StackPanel>
 
     <Border Background="#8C000000" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">

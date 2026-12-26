@@ -38,8 +38,8 @@ public sealed class InputConfiguration : TolerantObject
     public static InputConfiguration Parse(ReadOnlyMemory<byte> bytes)
     {
         var reader = new TolerantReader(bytes);
-        var result = InputConfigurationFormat.Read(reader) ?? throw new SaveFormatException(Localize("キー設定が空です", "The key settings are empty."));
-        return reader.AtEnd ? result : throw new SaveFormatException(Localize("キー設定の末尾に余分なデータがあります", "There is extra data after the key settings."));
+        var result = InputConfigurationFormat.Read(reader) ?? throw new SaveFormatException(Localize("キー設定が空です。", "The key settings are empty."));
+        return reader.AtEnd ? result : throw new SaveFormatException(Localize("キー設定の末尾に余分なデータがあります。", "There is extra data after the key settings."));
     }
 
     public byte[] ToBytes()

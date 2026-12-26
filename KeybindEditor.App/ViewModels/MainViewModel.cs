@@ -65,9 +65,9 @@ public sealed partial class MainViewModel : ObservableObject
             "キー設定のセーブデータが見つかりません。ゲーム内の設定画面でキー設定を 1 か所変更して保存し、ゲームを終了してから、このアプリを再起動してください。",
             "No saved key settings were found. Change one key in the in-game settings, save it, close the game, and then restart this app.")
         : NeedsGame ? Localize(
-            "デフォルトのキー設定と操作名をゲームファイルから読み込めません。ゲームを一度起動して終了してからこのアプリを再起動するか、ゲームのフォルダーを選択してください。",
+            "デフォルトのキー設定と操作名をゲームファイルから読み込めませんでした。ゲームを一度起動して終了してからこのアプリを再起動するか、ゲームのフォルダーを選択してください。",
             "The default key settings and action names could not be read from the game files. Start the game once, close it, and restart this app, or choose the game folder.")
-        : Localize("このアカウントのキー設定を読み込めません。", "The key settings of this account could not be read.");
+        : Localize("このアカウントのキー設定を読み込めませんでした。", "The key settings of this account could not be read.");
 
     /// <summary>保存は読めたが、ゲームのファイルを読めていないか。</summary>
     public bool NeedsGame => _loaded is not null && _session is null;
@@ -132,7 +132,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string ChangeText => ChangeCount > 0
         ? Localize($"変更 {ChangeCount} 件", Count(ChangeCount, "change"))
-        : Localize("変更はありません", "No changes");
+        : Localize("変更なし", "No changes");
 
     public string? Notice =>
         _loaded is { IsWritable: false } ? Localize(
@@ -146,7 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
             "キー設定のバージョンが、インストールされているゲームと異なります。プロファイルに含まれない項目は変更されません。",
             "The key settings version differs from the installed game. Settings not in the profile stay as they are.")
         : _session is { Catalog.HasSettings: false } ? Localize(
-            "操作名をゲームファイルから読み込めないため、内部名で表示しています。",
+            "操作名をゲームファイルから読み込めなかったため、内部名で表示しています。",
             "Action names could not be read from the game files, so internal names are shown.")
         : null;
 
@@ -251,7 +251,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         else
         {
-            var name = _profiles.UnusedName(Localize("マイ設定", "My Settings"));
+            var name = _profiles.UnusedName(Localize("マイ設定", "My settings"));
             _profiles.Save(_session.ToProfile(name));
             OnProfilesChanged();
             SwitchProfile(name);
@@ -360,7 +360,7 @@ public sealed partial class MainViewModel : ObservableObject
             Reopen();
             Dialog = new MessageDialog(this, Localize("適用しました", "Applied"), Localize(
                 "次回のゲーム起動時に反映されます。「バックアップから復元」で元の設定に戻せます。",
-                "The changes take effect the next time you start the game. You can return to the previous settings with “Restore Backup”."));
+                "The changes take effect the next time you start the game. You can return to the previous settings with “Restore backup”."));
         });
     }
 
@@ -391,7 +391,7 @@ public sealed partial class MainViewModel : ObservableObject
             Editor = null;
             OnEdited();
             Dialog = new MessageDialog(this, Localize("復元しました", "Restored"), Localize(
-                "プロファイルにも復元した設定が反映されました。", "The profile now matches the restored settings."));
+                "復元した設定をプロファイルにも反映しました。", "The profile now matches the restored settings."));
         });
     }
 

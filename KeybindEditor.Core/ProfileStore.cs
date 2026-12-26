@@ -71,7 +71,7 @@ public sealed class ProfileStore(string root)
     public void SaveState(AppState state) => WriteAtomically(StateFile, JsonSerializer.Serialize(state, Options));
 
     private string PathOf(string name) =>
-        IsValidName(name) ? Path.Combine(ProfileDirectory, name + ".json") : throw new SaveFormatException(Localize($"「{name}」はプロファイル名に使用できません", $"“{name}” cannot be used as a profile name."));
+        IsValidName(name) ? Path.Combine(ProfileDirectory, name + ".json") : throw new SaveFormatException(Localize($"「{name}」はプロファイル名に使用できません。別の名前を入力してください。", $"“{name}” cannot be used as a profile name. Enter another name."));
 
     private static void WriteAtomically(string path, string content)
     {

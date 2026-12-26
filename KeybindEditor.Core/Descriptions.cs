@@ -29,7 +29,7 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
 
     public static string Device(DeviceCategory device) => device == DeviceCategory.Gamepad
         ? Localize("ゲームパッド", "Controller")
-        : Localize("キーボード・マウス", "Keyboard & Mouse");
+        : Localize("キーボード・マウス", "Keyboard & mouse");
 
     public string Chord(Chord chord) =>
         InputElements.Describe(new Binding { DeviceType = (int)chord.Device, ElementId = chord.ElementId, ModifierElementId = chord.Modifier }, playStation);
@@ -77,16 +77,16 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
     public string Finding(Finding finding) => finding switch
     {
         SharedButton shared => Localize(
-            $"{Chord(shared.Chord)} を押すと{Join(shared.ActionIds, shared.SchemeId)}が同時に発動します",
+            $"{Chord(shared.Chord)} を押すと{Join(shared.ActionIds, shared.SchemeId)}が同時に発動します。",
             $"{Chord(shared.Chord)} triggers {Join(shared.ActionIds, shared.SchemeId)} at the same time."),
         ModifierAlsoActs modifier => Localize(
-            $"{Chord(modifier.Chord)} と組み合わせた操作のたびに「{Action(modifier.ActionId, modifier.SchemeId)}」も発動します",
+            $"{Chord(modifier.Chord)} と組み合わせた操作のたびに「{Action(modifier.ActionId, modifier.SchemeId)}」も発動します。",
             $"Every combination with {Chord(modifier.Chord)} also triggers “{Action(modifier.ActionId, modifier.SchemeId)}”."),
         DeadBinding dead => Localize(
             $"「{Action(dead.ActionId, dead.SchemeId)}」の {Chord(dead.Chord)} は使用できません。{Reason(dead.Problem)}",
             $"{Chord(dead.Chord)} does not work for “{Action(dead.ActionId, dead.SchemeId)}”. {Reason(dead.Problem)}"),
         NoWayOut exit => Localize(
-            $"「{Action(exit.ActionId, exit.SchemeId)}」に割り当てられたボタンがありません",
+            $"「{Action(exit.ActionId, exit.SchemeId)}」に割り当てられたボタンがありません。",
             $"No button is assigned to “{Action(exit.ActionId, exit.SchemeId)}”."),
         _ => throw new ArgumentOutOfRangeException(nameof(finding)),
     };
@@ -99,9 +99,9 @@ public sealed class Descriptions(KeybindCatalog catalog, bool playStation = fals
 
     private static string Reason(BindingProblem problem) => problem switch
     {
-        BindingProblem.UnreadableElement => Localize("ゲームが対応していないキーです", "The game does not support this key."),
-        BindingProblem.AxisOnButtonAction => Localize("この操作にはスティックやホイールを割り当てられません", "Sticks and wheels cannot be assigned to this action."),
-        BindingProblem.DeviceNotAccepted => Localize("この操作は、このデバイスからの入力に対応していません", "This action does not accept input from this device."),
+        BindingProblem.UnreadableElement => Localize("ゲームが対応していないキーです。", "The game does not support this key."),
+        BindingProblem.AxisOnButtonAction => Localize("この操作にはスティックやホイールを割り当てられません。", "Sticks and wheels cannot be assigned to this action."),
+        BindingProblem.DeviceNotAccepted => Localize("この操作は、このデバイスからの入力に対応していません。", "This action does not accept input from this device."),
         _ => throw new ArgumentOutOfRangeException(nameof(problem)),
     };
 }
