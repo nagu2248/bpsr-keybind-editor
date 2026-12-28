@@ -204,15 +204,17 @@ public sealed partial class MainViewModel : ObservableObject
         OnOpened();
     }
 
-    partial void OnSelectedProfileChanged(string? value)
+    partial void OnSelectedProfileChanged(string? oldValue, string? newValue)
     {
-        if (_isSwitching || value is null || _session is null) return;
-        Try(() =>
+        if (_isSwitching || newValue is null || _session is null) return;
+        if (!Try(() => _session.Load(_profiles.Load(newValue))))
         {
-            _session.Load(_profiles.Load(value));
-            Remember(value);
-            Difference = null;
-        });
+            // 読めなかったプロファイルを選んだままにすると、次の編集が今の設定でそのファイルを上書きする
+            ShowProfiles(oldValue);
+            return;
+        }
+        Try(() => Remember(newValue));
+        Difference = null;
         Refresh();
     }
 
@@ -240,10 +242,10 @@ public sealed partial class MainViewModel : ObservableObject
         _session = new EditSession(_loaded.Configuration, _game);
         var hash = ProfileStore.Hash(_session.Saved);
         Difference = null;
-        if (_state.Accounts.TryGetValue(account.Key, out var known) && _profiles.Names().Contains(known.Profile))
+        if (_state.Accounts.TryGetValue(account.Key, out var known) && _profiles.Names().Contains(known.Profile)
+            && Try(() => _session.Load(_profiles.Load(known.Profile))))
         {
             SwitchProfile(known.Profile);
-            _session.Load(_profiles.Load(known.Profile));
             var count = CountChanges();
             if (count > 0 && hash != known.ConfigurationHash)
                 Difference = new ExternalDifference(known.Profile, count);
@@ -386,7 +388,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _saves.Restore(_loaded!.Location, backup);
             _loaded = _saves.Load(_loaded.Location);
-            _session = new EditSession(_loaded.Configuration, _game!);
+            _session = new EditSession(_loaded.Configuration, _game!, _session!.ToProfile(SelectedProfile!));
             Remember(SelectedProfile!);
             Editor = null;
             OnEdited();
@@ -488,15 +490,18 @@ public sealed partial class MainViewModel : ObservableObject
 
     private int CountChanges() => new Descriptions(_game!.Catalog).Changes(_session!.Saved, _session.Changes).Count;
 
-    private void Try(Action action)
+    /// <returns>最後まで実行できたか。</returns>
+    private bool Try(Action action)
     {
         try
         {
             action();
+            return true;
         }
         catch (Exception error) when (IsExpected(error))
         {
             Dialog = new MessageDialog(this, Localize("エラー", "Error"), error.Message);
+            return false;
         }
     }
 }

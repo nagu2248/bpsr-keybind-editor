@@ -5,12 +5,14 @@ public sealed class EditSession
 {
     private readonly InputConfiguration _shippedDefaults;
     private readonly InputConfiguration? _defaults;
-    private Profile? _loaded;
+    private Profile? _customized;
 
     /// <param name="saved">ゲームの保存にある設定</param>
     /// <param name="game">インストールされているゲーム</param>
-    public EditSession(InputConfiguration saved, GameData game)
+    /// <param name="customized">利用者が変えた項目を持つプロファイル。値は使わない（<see cref="ToProfile"/>）。</param>
+    public EditSession(InputConfiguration saved, GameData game, Profile? customized = null)
     {
+        _customized = customized;
         Saved = saved;
         Catalog = game.Catalog;
         _shippedDefaults = game.Defaults();
@@ -55,24 +57,20 @@ public sealed class EditSession
 
     /// <summary>
     /// 今の設定をプロファイルにする。既定の版が分からないときに既定との差を取ると、ゲームが変えた既定まで利用者の変更になるので、
-    /// 読み込んだプロファイルに保存からの変更を重ねる。
+    /// 利用者が変えたと分かっている項目（プロファイルにある・保存に印がある・保存から変えた）の今の値を入れる。
     /// </summary>
     public Profile ToProfile(string name) => IsKnownVersion
         ? Profile.Capture(name, _shippedDefaults, Current)
-        : (_loaded ?? new Profile { Name = name, ConfigurationVersion = Saved.Version }).With(name, Changes);
+        : Profile.CaptureCustomized(name, Saved, Current, _customized);
 
     public void Load(Profile profile)
     {
         Current = ProfileApplier.Apply(Saved, _defaults, profile);
-        _loaded = profile;
+        _customized = profile;
     }
 
     /// <summary>保存にある設定へ戻す。</summary>
-    public void Revert()
-    {
-        Current = Saved.Clone();
-        _loaded = null;
-    }
+    public void Revert() => Current = Saved.Clone();
 
     /// <summary>その操作がある場面。</summary>
     public IReadOnlyList<int> SchemesOf(int actionId) =>

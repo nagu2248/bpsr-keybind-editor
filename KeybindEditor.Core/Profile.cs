@@ -65,19 +65,41 @@ public sealed record Profile
         };
     }
 
-    /// <summary>変更を重ねる。同じ項目は変更の側を使う。</summary>
-    internal Profile With(string name, Profile changes) => this with
+    /// <summary>
+    /// 既定が分からないときに、利用者が変えた項目の今の値を集める。項目は、<paramref name="customized"/> にあるもの・
+    /// 保存に変えた印（<see cref="InputConfiguration.PlayerBindingOverrides"/>）があるもの・保存から変えたもの。
+    /// </summary>
+    internal static Profile CaptureCustomized(string name, InputConfiguration saved, InputConfiguration current, Profile? customized)
     {
-        Name = name,
-        Bindings = Overlay(Bindings, changes.Bindings, entry => (entry.SchemeId, entry.ActionId, entry.Device)),
-        Modifiers = Overlay(Modifiers, changes.Modifiers, entry => (entry.SchemeGroupId, entry.Device)),
-        UnlinkedGroups = [.. UnlinkedGroups.Union(changes.UnlinkedGroups)],
-    };
+        var changes = Capture(name, saved, current);
+        var marked =
+            from entry in saved.PlayerBindingOverrides ?? []
+            let slot = saved.FindBindings(entry.SchemeId, entry.ActionId)?.BindingGroup?.ElementAtOrDefault(entry.GroupIndex)
+            let category = slot is null ? null : DeviceCategories.Of(slot)
+            where category is not null
+            select (entry.SchemeId, entry.ActionId, Device: category.Value);
+        var bindings =
+            from item in (customized?.Bindings ?? []).Concat(changes.Bindings).Select(entry => (entry.SchemeId, entry.ActionId, entry.Device)).Union(marked)
+            let action = current.FindBindings(item.SchemeId, item.ActionId)
+            where action is not null
+            select new ProfileBinding(item.SchemeId, item.ActionId, current.FindDefinition(item.ActionId)?.ActionName.Value, item.Device, BindingSlots.Read(action, item.Device));
 
-    private static List<T> Overlay<T, TKey>(IReadOnlyList<T> source, IReadOnlyList<T> changes, Func<T, TKey> key)
-    {
-        var changed = changes.Select(key).ToHashSet();
-        return [.. source.Where(entry => !changed.Contains(key(entry))), .. changes];
+        var modifiers =
+            from schemeGroup in current.SchemeGroups ?? []
+            from category in Enum.GetValues<DeviceCategory>()
+            where schemeGroup.ModifierConfiguration?.IsCustomized(category) == true
+                || (customized?.Modifiers ?? []).Concat(changes.Modifiers).Any(entry => entry.SchemeGroupId == schemeGroup.Id && entry.Device == category)
+            select new ProfileModifiers(schemeGroup.Id, category, schemeGroup.ModifierConfiguration?.Enabled(category) ?? []);
+
+        var currentGroups = (current.ActionGroups ?? []).Select(group => group.Id).ToHashSet();
+        return new Profile
+        {
+            Name = name,
+            ConfigurationVersion = customized?.ConfigurationVersion ?? saved.Version,
+            Bindings = [.. bindings],
+            Modifiers = [.. modifiers],
+            UnlinkedGroups = [.. (customized?.UnlinkedGroups ?? []).Union(changes.UnlinkedGroups).Where(id => !currentGroups.Contains(id))],
+        };
     }
 
     public static Profile FromJson(string json)

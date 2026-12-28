@@ -83,7 +83,6 @@ public sealed partial class CaptureDialog(MainViewModel owner, DeviceCategory de
     {
         if (element is not { } value || _capture.Release(source, value) is not { } chord || Owner.Dialog != this) return;
         Close();
-        // マウスのボタンは補助キーにできない（補助キーの番号はキーボードのキーとして読まれる）
         assign(chord);
     }
 }

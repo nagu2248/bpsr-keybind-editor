@@ -1,6 +1,7 @@
 namespace KeybindEditor.Core;
 
-/// <summary>「入力して設定」の入力から、補助キーと主のボタンを決める。最初に離した時点で、最後に押したボタンが主、最初に押したボタンが補助キーになる。</summary>
+/// <summary>「入力して設定」の入力から、補助キーと主のボタンを決める。最初に離した時点で、最後に押したボタンが主、最初に押したボタンが補助キーになる。
+/// マウスのボタンは補助キーにしない（補助キーの番号はキーボードのキーとして読まれる）。</summary>
 public sealed class ChordCapture
 {
     private readonly List<(InputDevice Device, int ElementId)> _held = [];
@@ -9,8 +10,7 @@ public sealed class ChordCapture
     public Chord? Pressed => _held.Count switch
     {
         0 => null,
-        1 => new Chord(_held[0].Device, _held[0].ElementId),
-        _ => new Chord(_held[^1].Device, _held[^1].ElementId, _held[0].ElementId),
+        _ => new Chord(_held[^1].Device, _held[^1].ElementId, _held.SkipLast(1).FirstOrDefault(held => held.Device != InputDevice.Mouse).ElementId),
     };
 
     public void Press(InputDevice device, int elementId)

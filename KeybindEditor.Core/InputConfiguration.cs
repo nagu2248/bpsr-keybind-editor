@@ -163,6 +163,10 @@ public sealed class ModifierConfiguration : TolerantObject
     /// <summary>有効な補助キー。利用者が変えていなければ既定の一覧。</summary>
     public IReadOnlyList<int> Enabled(DeviceCategory category) =>
         (category == DeviceCategory.Gamepad ? GamepadEnabled ?? GamepadDefaultEnabled : KeyboardEnabled ?? KeyboardDefaultEnabled) ?? [];
+
+    /// <summary>有効な補助キーが、同じ保存が持つ既定の一覧と違うか。</summary>
+    public bool IsCustomized(DeviceCategory category) =>
+        !Enabled(category).ToHashSet().SetEquals((category == DeviceCategory.Gamepad ? GamepadDefaultEnabled : KeyboardDefaultEnabled) ?? []);
 }
 
 /// <summary>割り当てを変える単位のデバイス。値は <c>EInputDeviceCategoryFlag</c> と同じ。</summary>

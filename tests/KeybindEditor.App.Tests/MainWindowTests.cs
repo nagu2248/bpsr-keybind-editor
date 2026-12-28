@@ -230,6 +230,62 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void 更新前のバックアップへ戻しても_プロファイルから利用者の変更が消えない()
+    {
+        var window = Open();
+        Select(window, "パーティボイス切替");
+        Click(window, "入力して設定");
+        HoldAndPress(LB, RB);
+        Click(window, "ゲームに適用");
+        Click(window, "適用");
+        Click(window, "閉じる");
+
+        var updated = Fixture.Defaults();
+        updated.Version++;
+        _games.Data = new GameData(updated.ToBytes(), null);
+        window.Close();
+        window = Open();
+        Click(window, "バックアップから復元");
+        var restore = Assert.IsType<RestoreDialog>(Model(window).Dialog);
+        restore.Selected = restore.Backups[0];
+        Click(window, "復元");
+        var profiles = new ProfileStore(Path.Combine(_root, "profile"));
+        Assert.Contains(profiles.Load(Model(window).SelectedProfile!).Bindings, entry => entry is { SchemeId: Play, ActionId: 3 });
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void 読めないプロファイルを選んでも_編集で上書きしない()
+    {
+        var window = Open();
+        var original = Model(window).SelectedProfile!;
+        var profiles = new ProfileStore(Path.Combine(_root, "profile"));
+        profiles.Save(profiles.Load(original) with { Name = "新しい形式", SchemaVersion = Profile.CurrentSchemaVersion + 1 });
+        var path = Path.Combine(_root, "profile", "profiles", "新しい形式.json");
+        var before = File.ReadAllText(path);
+        Model(window).PollProfiles();
+        var box = window.GetVisualDescendants().OfType<ComboBox>().Single(candidate => candidate.SelectedItem as string == original);
+        box.SelectedItem = "新しい形式";
+        Settle();
+        Assert.IsType<MessageDialog>(Model(window).Dialog);
+        Click(window, "閉じる");
+        Assert.Equal((original, original), (Model(window).SelectedProfile, box.SelectedItem));
+        Select(window, "ジャンプ");
+        Click(window, "解除");
+        Assert.Equal(before, File.ReadAllText(path));
+        window.Close();
+
+        var state = profiles.LoadState();
+        profiles.SaveState(state with { Accounts = state.Accounts.ToDictionary(entry => entry.Key, entry => entry.Value with { Profile = "新しい形式" }) });
+        window = Open(expectsDialog: true);
+        Click(window, "閉じる");
+        Select(window, "ジャンプ");
+        Click(window, "解除");
+        Assert.Equal(before, File.ReadAllText(path));
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void ほかの画面も描ける()
     {
         var window = Open();
@@ -329,7 +385,7 @@ public sealed class MainWindowTests : IDisposable
 
     private static void AssertEnglish(string text) => Assert.DoesNotMatch(@"[\u3000-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]", text);
 
-    private MainWindow Open(Language systemLanguage = Language.Japanese)
+    private MainWindow Open(Language systemLanguage = Language.Japanese, bool expectsDialog = false)
     {
         var model = new MainViewModel(
             new SaveStore(Path.Combine(_root, "save"), Path.Combine(_root, "backup"), _ => _running),
@@ -337,7 +393,7 @@ public sealed class MainWindowTests : IDisposable
             new ProfileStore(Path.Combine(_root, "profile")),
             _gamepad,
             systemLanguage);
-        Assert.Null(model.Dialog);
+        Assert.Equal(expectsDialog, model.Dialog is not null);
         var window = new MainWindow(model);
         window.Show();
         Settle();
@@ -403,7 +459,9 @@ public sealed class MainWindowTests : IDisposable
         /// <summary>ゲームのあるフォルダー。null なら、選ばなくても見つかる。</summary>
         public string? Folder { get; set; }
 
-        public GameData? Read(string client, string? folder) => folder == Folder ? Fixture.Game : null;
+        public GameData Data { get; set; } = Fixture.Game;
+
+        public GameData? Read(string client, string? folder) => folder == Folder ? Data : null;
     }
 
     private sealed class FakeGamepad : IGamepad
